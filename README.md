@@ -22,3 +22,13 @@ One-time setup: **Settings → Pages → Build and deployment → Source: GitHub
 ## Editing
 
 The pages are plain HTML with no build step. Edit a file in `site/`, commit, push, and the site updates in about a minute.
+
+## Exam prep
+
+| Page | What it has |
+|---|---|
+| `exam-guide.html` | Exam format, the 4 domains mapped to these notes, Well-Architected pillars, DR strategies, keyword cheat sheet |
+| `extras.html` | Exam services not in the syllabus PDF (Global Accelerator, API Gateway, Cognito, Secrets Manager, GuardDuty, Config, Systems Manager, Shield) with 4 labs |
+| `mock-exam.html` | 65-question timed mock exam weighted by domain, plus a quick 20-question quiz |
+
+Every group page ends with practice questions. Questions live in `site/assets/questions-groups.js` and `questions-mock.js`; `quiz.js` renders them. `tools/add_exam_prep.py` regenerates the exam-prep pages and menus (safe to re-run).

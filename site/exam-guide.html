@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam guide: domains, Well-Architected and DR · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="exam-guide">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <!--exam-prep:start--><details open><summary>Exam prep</summary><a href="extras.html"><span><span class="num">+</span>Also on the exam</span></a><a href="exam-guide.html" class="cur"><span><span class="num">★</span>Exam guide &amp; Well-Architected</span></a><a href="mock-exam.html"><span><span class="num">✎</span>Mock exam (65 questions)</span></a></details><!--exam-prep:end-->
+  
+  
+  
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Exam prep</b> › Exam guide: domains, Well-Architected and DR</div>
+<section class="hero">
+  <h1>Exam guide: domains, Well-Architected and DR</h1>
+  <p>How the exam works, what each of the four domains covers and where to read it in these notes, the six Well-Architected pillars, disaster recovery strategies and a keyword cheat sheet.</p>
+  <div class="meta"><span>4 domains</span><span>6 pillars</span><span>Simple English</span><span>Checked against AWS docs, Dec 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<section class="card" id="format" data-topic data-nav="The exam at a glance">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#f78e04,#c8511b)">C03</div><h2>The SAA-C03 exam at a glance</h2><div class="sub">Facts from AWS's official exam guide (version 1.1, October 2026) and certification page.</div></header>
+  <div class="body">
+    <div class="tiles">
+      <div class="tile"><span class="k">QUESTIONS</span><b>65 in total</b><span>50 are scored and 15 are unscored trial questions. You can't tell which are which, so treat every question as real.</span></div>
+      <div class="tile"><span class="k">TIME</span><b>130 minutes</b><span>About 2 minutes per question. If English is your second language, you can request 30 extra minutes before booking.</span></div>
+      <div class="tile"><span class="k">TYPES</span><b>Multiple choice / multiple response</b><span>Choice: 1 correct out of 4. Response: 2 or more correct out of 5 or more (the question says "Choose TWO").</span></div>
+      <div class="tile"><span class="k">PASS MARK</span><b>720 out of 1000</b><span>A scaled score. Scoring is compensatory: you don't have to pass each domain, only the total.</span></div>
+      <div class="tile"><span class="k">GUESSING</span><b>No negative marking</b><span>An unanswered question is simply wrong. Never leave one blank.</span></div>
+      <div class="tile"><span class="k">COST &amp; BOOKING</span><b>USD 150</b><span>At a Pearson VUE test centre or online with a proctor. Valid for 3 years.</span></div>
+    </div>
+    <div class="alert info"><b>Is SAA-C03 still the current version?</b>Yes. As of December 2026 AWS's certification page still lists SAA-C03. (The <i>Professional</i> exam changed to SAP-C03 in November 2026; the Associate exam did not.) Check the official page again just before booking.</div>
+  </div>
+</section>
+
+<section class="card" id="domains" data-topic data-nav="The four domains">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#f78e04,#c8511b)">%</div><h2>The four domains, and where each is in these notes</h2><div class="sub">Every exam question belongs to one domain. The weight is the share of scored questions.</div></header>
+  <div class="body">
+    <div class="dombar" role="img" aria-label="Domain weights: Secure 30%, Resilient 26%, High-performing 24%, Cost-optimized 20%">
+      <span style="width:30%;background:#a3162b">Secure 30%</span><span style="width:26%;background:#0972d3">Resilient 26%</span><span style="width:24%;background:#4d27a8">Performing 24%</span><span style="width:20%;background:#037f0c">Cost 20%</span>
+    </div>
+
+    <h3>Domain 1 · Design Secure Architectures (30%)</h3>
+    <table class="kv">
+      <tr><th>Task statement</th><th>What it really asks</th><th>Read in these notes</th></tr>
+      <tr><td>1.1 Design secure access to AWS resources</td><td>IAM users, groups, roles, policies, MFA, cross-account roles, SSO, SCPs.</td><td><a href="security.html#iam">IAM</a> · <a href="security.html#sso">Identity Center</a> · <a href="security.html#orgs">Organizations</a></td></tr>
+      <tr><td>1.2 Design secure workloads and applications</td><td>VPC security (SGs, NACLs, private subnets, endpoints), WAF, Shield, Cognito, GuardDuty, Secrets Manager.</td><td><a href="networking.html#vpc">VPC</a> · <a href="networking.html#nacl">NACLs</a> · <a href="security.html#waf">WAF</a> · <a href="extras.html">Also on the exam</a></td></tr>
+      <tr><td>1.3 Determine appropriate data security controls</td><td>Encryption at rest and in transit (KMS, ACM), S3 security, backups, Object Lock, Macie.</td><td><a href="security.html#kms">KMS</a> · <a href="storage.html#s3">S3</a> · <a href="storage.html#backup">AWS Backup</a> · <a href="security.html#macie">Macie</a></td></tr>
+    </table>
+
+    <h3>Domain 2 · Design Resilient Architectures (26%)</h3>
+    <table class="kv">
+      <tr><th>Task statement</th><th>What it really asks</th><th>Read in these notes</th></tr>
+      <tr><td>2.1 Design scalable and loosely coupled architectures</td><td>Queues, topics, events, workflows, serverless, containers, Auto Scaling, API Gateway.</td><td><a href="integration.html">Application Integration</a> · <a href="serverless.html">Serverless</a> · <a href="containers.html">Containers</a></td></tr>
+      <tr><td>2.2 Design highly available and/or fault-tolerant architectures</td><td>Multi-AZ, multi-Region, Route 53 failover, RDS/Aurora HA, backups, disaster recovery strategies.</td><td><a href="compute.html#asg">Auto Scaling</a> · <a href="database.html#rds">RDS</a> · <a href="networking.html#r53">Route 53</a> · <a href="#dr">DR strategies</a></td></tr>
+    </table>
+
+    <h3>Domain 3 · Design High-Performing Architectures (24%)</h3>
+    <table class="kv">
+      <tr><th>Task statement</th><th>What it really asks</th><th>Read in these notes</th></tr>
+      <tr><td>3.1 High-performing and/or scalable storage</td><td>Choose S3 / EBS / EFS / FSx and the right type for the speed needed.</td><td><a href="storage.html">Storage</a></td></tr>
+      <tr><td>3.2 High-performing and elastic compute</td><td>Instance families, Auto Scaling, Lambda, containers.</td><td><a href="compute.html">Compute</a> · <a href="serverless.html">Serverless</a></td></tr>
+      <tr><td>3.3 High-performing database solutions</td><td>RDS vs Aurora vs DynamoDB, read replicas, caching (ElastiCache, DAX), RDS Proxy.</td><td><a href="database.html">Database</a></td></tr>
+      <tr><td>3.4 High-performing and/or scalable network architectures</td><td>CloudFront, Global Accelerator, load balancers, VPC design, hybrid links.</td><td><a href="networking.html">Networking</a> · <a href="extras.html#ga">Global Accelerator</a></td></tr>
+      <tr><td>3.5 High-performing data ingestion and transformation</td><td>Kinesis, Firehose, Athena, DataSync, data lakes.</td><td><a href="analytics-ml.html">ML &amp; Analytics</a> · <a href="migration.html">Migration</a></td></tr>
+    </table>
+
+    <h3>Domain 4 · Design Cost-Optimized Architectures (20%)</h3>
+    <table class="kv">
+      <tr><th>Task statement</th><th>What it really asks</th><th>Read in these notes</th></tr>
+      <tr><td>4.1 Cost-optimized storage</td><td>S3 storage classes and lifecycle, EBS gp3, EFS IA.</td><td><a href="storage.html#s3">S3 classes</a> · <a href="storage.html#ebs">EBS</a></td></tr>
+      <tr><td>4.2 Cost-optimized compute</td><td>Spot, Savings Plans, rightsizing, scheduling, serverless.</td><td><a href="compute.html#ec2">EC2 pricing</a> · <a href="cost.html#sp">Savings Plans</a></td></tr>
+      <tr><td>4.3 Cost-optimized database</td><td>On-demand vs provisioned, Aurora Serverless, caching to shrink the DB.</td><td><a href="database.html">Database</a></td></tr>
+      <tr><td>4.4 Cost-optimized network architectures</td><td>NAT vs gateway endpoints, data transfer, CloudFront.</td><td><a href="networking.html#endpoints">Endpoints</a> · <a href="cost.html">Cost Management</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="wellarch" data-topic data-nav="Well-Architected Framework">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#f78e04,#c8511b)">WA</div><h2>The AWS Well-Architected Framework</h2><div class="sub">AWS says the exam "validates a candidate's ability to design solutions based on the AWS Well-Architected Framework". Most correct answers follow one of these six pillars.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🏛️</div><p><b>Six checks a good architect makes.</b> Before saying "this design is good", ask: Can we run it easily? Is it safe? Does it survive failures? Is it fast enough? Is it priced right? Does it waste resources? Exam options that fail one of these checks are usually the wrong answers.</p></div>
+    <div class="wpgrid">
+      <div class="wp"><h4>1 · Operational Excellence</h4><p>Run and improve systems smoothly.</p><ul><li>Infrastructure as code (CloudFormation)</li><li>Small, frequent, reversible changes</li><li>Learn from failures; automate runbooks</li></ul></div>
+      <div class="wp" style="border-left-color:#a3162b"><h4>2 · Security</h4><p>Protect data, systems and accounts.</p><ul><li>Least privilege, strong identity (roles, MFA)</li><li>Security at every layer (VPC, SG, WAF)</li><li>Encrypt in transit and at rest; trace everything (CloudTrail)</li></ul></div>
+      <div class="wp" style="border-left-color:#0972d3"><h4>3 · Reliability</h4><p>Keep working when things fail.</p><ul><li>Multi-AZ by default; multi-Region for DR</li><li>Recover automatically (Auto Scaling, health checks)</li><li>Scale horizontally; decouple with queues</li></ul></div>
+      <div class="wp" style="border-left-color:#4d27a8"><h4>4 · Performance Efficiency</h4><p>Use the right resources, efficiently.</p><ul><li>Use managed and serverless services</li><li>Go global in minutes (CloudFront, Global Accelerator)</li><li>Pick the right type: instance family, storage, database</li></ul></div>
+      <div class="wp" style="border-left-color:#037f0c"><h4>5 · Cost Optimization</h4><p>Pay only for the value you need.</p><ul><li>Pay for consumption; stop idle resources</li><li>Savings Plans for steady use, Spot for flexible jobs</li><li>Measure with Cost Explorer, tags and Budgets</li></ul></div>
+      <div class="wp" style="border-left-color:#01a88d"><h4>6 · Sustainability</h4><p>Reduce environmental impact.</p><ul><li>Maximise utilisation; right-size</li><li>Use managed services and efficient hardware (e.g. Graviton)</li><li>Delete data and resources you no longer need</li></ul></div>
+    </div>
+    <div class="alert info"><b>Tool for this</b>The <b>AWS Well-Architected Tool</b> in the console asks you questions about a workload, pillar by pillar, and lists high- and medium-risk issues to fix. It's free.</div>
+  </div>
+</section>
+
+<section class="card" id="dr" data-topic data-nav="Disaster recovery strategies">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#0972d3,#033160)">DR</div><h2>Disaster recovery: the four strategies</h2><div class="sub">Asked in almost every SAA-C03 sitting. Learn RPO, RTO and the cost order.</div></header>
+  <div class="body">
+    <table class="kv">
+      <tr><th>Word</th><th>Meaning</th><th>Easy way to remember</th></tr>
+      <tr><td>RPO (Recovery Point Objective)</td><td>How much data, measured in time, you can afford to lose.</td><td>"How far <b>back</b> do we go?" RPO 15 min = at most 15 minutes of data lost.</td></tr>
+      <tr><td>RTO (Recovery Time Objective)</td><td>How long the service can be down before it must be working again.</td><td>"How long until we're <b>back</b> up?" RTO 1 h = running again within 1 hour.</td></tr>
+    </table>
+    <figure>
+      <svg viewBox="0 0 860 170" role="img" aria-label="DR strategies from cheapest to fastest">
+        <defs><linearGradient id="drg" x1="0" x2="1"><stop offset="0" stop-color="#037f0c"/><stop offset="1" stop-color="#a3162b"/></linearGradient></defs>
+        <rect x="20" y="70" width="820" height="12" rx="6" fill="url(#drg)"/>
+        <g font-size="13" font-weight="700" text-anchor="middle">
+          <circle cx="110" cy="76" r="11" fill="#fff" stroke="#037f0c" stroke-width="3"/><text x="110" y="52">Backup &amp; restore</text><text x="110" y="108" font-weight="400" font-size="11.5" fill="#5f6b7a">RPO/RTO: hours</text>
+          <circle cx="330" cy="76" r="11" fill="#fff" stroke="#5c8a10" stroke-width="3"/><text x="330" y="52">Pilot light</text><text x="330" y="108" font-weight="400" font-size="11.5" fill="#5f6b7a">RPO min · RTO tens of min</text>
+          <circle cx="550" cy="76" r="11" fill="#fff" stroke="#b05a12" stroke-width="3"/><text x="550" y="52">Warm standby</text><text x="550" y="108" font-weight="400" font-size="11.5" fill="#5f6b7a">RPO sec–min · RTO minutes</text>
+          <circle cx="770" cy="76" r="11" fill="#fff" stroke="#a3162b" stroke-width="3"/><text x="770" y="52">Multi-site active/active</text><text x="770" y="108" font-weight="400" font-size="11.5" fill="#5f6b7a">near zero</text>
+        </g>
+        <text x="20" y="150" font-size="12.5" fill="#414d5c">← Cheapest, slowest recovery</text><text x="840" y="150" font-size="12.5" fill="#414d5c" text-anchor="end">Most expensive, fastest recovery →</text>
+      </svg>
+    </figure>
+    <table class="cmp">
+      <tr><th>Strategy</th><th>What runs in the DR Region</th><th>AWS building blocks</th></tr>
+      <tr><td><b>Backup &amp; restore</b></td><td>Nothing running, only backups.</td><td>AWS Backup cross-Region copies, S3 CRR, snapshots, CloudFormation to rebuild.</td></tr>
+      <tr><td><b>Pilot light</b></td><td>Only the core is "on": data is replicated live, but app servers are off or tiny.</td><td>Cross-Region RDS read replica / Aurora Global Database, AMIs, IaC to launch servers on failover.</td></tr>
+      <tr><td><b>Warm standby</b></td><td>A smaller but fully working copy of the whole stack, ready to scale up.</td><td>Small ASG + replicated DB; Route 53 failover; scale out on disaster.</td></tr>
+      <tr><td><b>Multi-site active/active</b></td><td>Full capacity in two or more Regions, all serving users.</td><td>DynamoDB Global Tables, Aurora Global Database, Route 53 latency/weighted routing, Global Accelerator.</td></tr>
+    </table>
+    <div class="exam"><h5>How to pick</h5><ul>
+      <li>Find the <b>cheapest</b> strategy that still meets <b>both</b> the RPO and the RTO in the question.</li>
+      <li>"RPO and RTO in hours, lowest cost" → backup &amp; restore. "Minutes, low cost" → pilot light. "Minutes, business-critical" → warm standby. "Zero downtime" → multi-site.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="keywords" data-topic data-nav="Keyword → answer cheat sheet">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#f78e04,#c8511b)">⚡</div><h2>Keyword → answer cheat sheet</h2><div class="sub">Exam questions hide the answer in a few words. Train your eye to spot them.</div></header>
+  <div class="body">
+    <table class="cmp kw">
+      <tr><th>If the question says…</th><th>Think first of…</th></tr>
+      <tr><td>"least operational overhead", "fully managed", "no servers"</td><td>Managed / serverless: Lambda, Fargate, DynamoDB, Aurora Serverless, S3, SQS</td></tr>
+      <tr><td>"most cost-effective" + "can be interrupted"</td><td>Spot Instances</td></tr>
+      <tr><td>"steady state for 1 or 3 years"</td><td>Savings Plans / Reserved Instances</td></tr>
+      <tr><td>"decouple", "buffer", "spiky", "don't lose requests"</td><td>SQS (+ Auto Scaling on queue depth)</td></tr>
+      <tr><td>"fan-out", "notify many subscribers"</td><td>SNS (→ SQS queues)</td></tr>
+      <tr><td>"react to events from AWS services", "schedule"</td><td>EventBridge / EventBridge Scheduler</td></tr>
+      <tr><td>"orchestrate steps", "human approval", "retries"</td><td>Step Functions</td></tr>
+      <tr><td>"real-time streaming", "replay", "multiple consumers"</td><td>Kinesis Data Streams</td></tr>
+      <tr><td>"load streaming data into S3/Redshift, no code"</td><td>Amazon Data Firehose</td></tr>
+      <tr><td>"SQL on files in S3", "ad hoc"</td><td>Athena</td></tr>
+      <tr><td>"petabyte analytics", "data warehouse", "BI"</td><td>Redshift</td></tr>
+      <tr><td>"key-value", "single-digit ms", "any scale"</td><td>DynamoDB (+ DAX for microseconds)</td></tr>
+      <tr><td>"repeated reads slow the database", "session store"</td><td>ElastiCache</td></tr>
+      <tr><td>"MySQL/PostgreSQL compatible, highest performance"</td><td>Aurora</td></tr>
+      <tr><td>"survive AZ failure" (database)</td><td>RDS Multi-AZ / Aurora replicas</td></tr>
+      <tr><td>"read-heavy", "reporting slows primary"</td><td>Read replicas</td></tr>
+      <tr><td>"global users, static content, low latency"</td><td>CloudFront</td></tr>
+      <tr><td>"static IP", "UDP", "global fast failover"</td><td>Global Accelerator</td></tr>
+      <tr><td>"path / host based routing"</td><td>Application Load Balancer</td></tr>
+      <tr><td>"millions of requests/s", "TCP/UDP", "static IP per AZ"</td><td>Network Load Balancer</td></tr>
+      <tr><td>"private access to S3/DynamoDB", "avoid NAT cost"</td><td>Gateway VPC endpoint</td></tr>
+      <tr><td>"private access to other AWS services or SaaS"</td><td>Interface endpoint (PrivateLink)</td></tr>
+      <tr><td>"connect many VPCs", "transitive"</td><td>Transit Gateway</td></tr>
+      <tr><td>"dedicated private connection", "consistent bandwidth"</td><td>Direct Connect (+ VPN for encryption/backup)</td></tr>
+      <tr><td>"shared file system, Linux, multi-AZ"</td><td>EFS</td></tr>
+      <tr><td>"Windows file share", "SMB", "Active Directory"</td><td>FSx for Windows File Server</td></tr>
+      <tr><td>"HPC file system", "linked to S3"</td><td>FSx for Lustre</td></tr>
+      <tr><td>"unknown access pattern" (S3)</td><td>S3 Intelligent-Tiering</td></tr>
+      <tr><td>"archive", "rarely accessed", "cheapest", "hours OK"</td><td>S3 Glacier Deep Archive</td></tr>
+      <tr><td>"cannot be deleted", "WORM", "compliance"</td><td>S3 Object Lock (compliance mode) / Backup Vault Lock</td></tr>
+      <tr><td>"temporary access to a private object"</td><td>S3 presigned URL</td></tr>
+      <tr><td>"app on EC2/Lambda/ECS needs AWS access"</td><td>IAM role (never access keys)</td></tr>
+      <tr><td>"limit all accounts", "even admins"</td><td>Service control policy (SCP)</td></tr>
+      <tr><td>"workforce SSO to many accounts"</td><td>IAM Identity Center</td></tr>
+      <tr><td>"sign-up / sign-in for app users"</td><td>Cognito user pools (identity pools for AWS credentials)</td></tr>
+      <tr><td>"rotate database password automatically"</td><td>Secrets Manager</td></tr>
+      <tr><td>"SQL injection", "XSS", "rate limit by IP"</td><td>AWS WAF</td></tr>
+      <tr><td>"DDoS", "response team", "cost protection"</td><td>Shield Advanced</td></tr>
+      <tr><td>"who made this API call"</td><td>CloudTrail</td></tr>
+      <tr><td>"configuration history", "compliance rules"</td><td>AWS Config</td></tr>
+      <tr><td>"threat detection", "compromised instance"</td><td>GuardDuty</td></tr>
+      <tr><td>"find PII in S3"</td><td>Macie</td></tr>
+      <tr><td>"shell access without SSH / bastion"</td><td>Systems Manager Session Manager</td></tr>
+      <tr><td>"lift and shift servers"</td><td>Application Migration Service</td></tr>
+      <tr><td>"migrate database with minimal downtime"</td><td>DMS (full load + CDC)</td></tr>
+      <tr><td>"move lots of files over the network"</td><td>DataSync</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="howto" data-topic data-nav="How to answer & study plan">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#f78e04,#c8511b)">✓</div><h2>How to answer a question, and how to prepare</h2></header>
+  <div class="body">
+    <h3>Five steps for every question</h3>
+    <ol class="clean">
+      <li><b>Read the last sentence first.</b> It says what's being asked: "MOST cost-effective", "LEAST operational overhead", "MOST secure", "highly available".</li>
+      <li><b>Underline the requirements</b> in the scenario: numbers (RPO, latency, size), "no code changes", "serverless", "existing on-premises".</li>
+      <li><b>Remove wrong options</b> that break a requirement, such as single AZ for a "highly available" question, or access keys for a "secure" one.</li>
+      <li><b>Between two good options,</b> choose the one that is more managed, simpler and cheaper and still meets every requirement.</li>
+      <li><b>Never leave a blank.</b> Flag hard questions, answer your best guess, and come back if time allows.</li>
+    </ol>
+    <h3>A study plan that works</h3>
+    <table class="kv">
+      <tr><th>Step</th><th>What to do</th></tr>
+      <tr><td>1 · Learn</td><td>Read each group's notes. Do the CORE labs in your own account (Region Mumbai, clean up the same day).</td></tr>
+      <tr><td>2 · Check</td><td>Answer the practice questions at the end of each page until you get 9/10 or better.</td></tr>
+      <tr><td>3 · Fill gaps</td><td>Read <a href="extras.html">Also on the exam</a> and this page's DR and keyword sections.</td></tr>
+      <tr><td>4 · Simulate</td><td>Take the <a href="mock-exam.html">65-question mock exam</a> in one sitting with the timer. Review every wrong answer and re-read that topic.</td></tr>
+      <tr><td>5 · Confirm</td><td>Use AWS's free official practice question set on AWS Skill Builder. Book the exam when you score 80% or more on practice tests consistently.</td></tr>
+    </table>
+  </div>
+</section>
+
+<div class="pn"><a href="extras.html"><small>← Previous</small><b>Also on the exam</b></a><a class="nx" href="mock-exam.html"><small>Next →</small><b>Mock exam</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Exam prep: Exam guide: domains, Well-Architected and DR</span><span>Progress and answers are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

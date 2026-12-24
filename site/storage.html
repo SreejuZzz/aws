@@ -26,6 +26,9 @@
 <nav class="side" aria-label="Topics">
   <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
   <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html" class="cur"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <!--exam-prep:start--><details><summary>Exam prep</summary><a href="extras.html"><span><span class="num">+</span>Also on the exam</span></a><a href="exam-guide.html"><span><span class="num">★</span>Exam guide &amp; Well-Architected</span></a><a href="mock-exam.html"><span><span class="num">✎</span>Mock exam (65 questions)</span></a></details><!--exam-prep:end-->
+  
+  
   <h4 style="margin-top:14px">On this page</h4>
   <div id="pagetopics"></div>
 </nav>
@@ -34,7 +37,7 @@
 <section class="hero">
   <h1>Storage</h1>
   <p>Where data lives: object, block and file storage, archives, backups and hybrid storage.</p>
-  <div class="meta"><span>7 syllabus topics</span><span>5 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="meta"><span>7 syllabus topics</span><span>5 hands-on practices</span><span>10 practice questions</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
   <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
 </section>
 <div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
@@ -315,10 +318,15 @@ df -h /mnt/efs</pre><span class="check"><code>df</code> shows a huge size (8.0E)
   </div>
 </section>
 
+
+
+<!--exam-prep:start--><section class="card" id="practice" data-topic data-nav="Practice questions"><header><div class="svcico" style="background:linear-gradient(135deg,#037f0c,#025c09)">?</div><h2>Practice questions</h2><div class="sub">10 exam-style questions on this page's topics. Pick an answer, press <b>Check answer</b>, and read why. Your answers are saved in this browser.</div></header><div class="body"><div class="quiz" data-group="storage"></div><p style="margin-top:14px">Ready for a full test? <a href="mock-exam.html">Take the 65-question mock exam →</a></p></div></section><!--exam-prep:end-->
 <div class="pn"><a href="security.html"><small>← Previous group</small><b>Security, Identity &amp; Compliance</b></a><a class="nx" href="database.html"><small>Next group →</small><b>Database</b></a></div>
 <footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 5: Storage</span><span>Progress ticks are saved in this browser only.</span></footer>
 </main>
 </div>
+<script src="assets/questions-groups.js"></script>
+<script src="assets/quiz.js"></script>
 <script src="assets/notes.js"></script>
 </body>
 </html>

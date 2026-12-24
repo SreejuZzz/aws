@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Also on the exam · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="extras">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <!--exam-prep:start--><details open><summary>Exam prep</summary><a href="extras.html" class="cur"><span><span class="num">+</span>Also on the exam</span></a><a href="exam-guide.html"><span><span class="num">★</span>Exam guide &amp; Well-Architected</span></a><a href="mock-exam.html"><span><span class="num">✎</span>Mock exam (65 questions)</span></a></details><!--exam-prep:end-->
+  
+  
+  
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Exam prep</b> › Also on the exam</div>
+<section class="hero">
+  <h1>Also on the exam</h1>
+  <p>Services the SAA-C03 exam often uses that are not in the syllabus PDF: Global Accelerator, API Gateway, Cognito, secrets, threat detection, Config, Systems Manager, Shield and more.</p>
+  <div class="meta"><span>12 questions</span><span>4 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Dec 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="why-extras" data-topic data-nav="Why this page exists">
+  <header><div class="svcico" style="background:#414d5c">+</div><h2>Why this page exists</h2><div class="sub">These services are not in the Synnefo syllabus PDF, but SAA-C03 questions use them often. Learn them to the level shown here.</div></header>
+  <div class="body">
+    <div class="tiles">
+      <div class="tile"><span class="k">NETWORK</span><b>Global Accelerator</b><span>Static IPs, fast global routing</span></div>
+      <div class="tile"><span class="k">APIS</span><b>API Gateway</b><span>Front door for APIs</span></div>
+      <div class="tile"><span class="k">APP USERS</span><b>Cognito</b><span>Sign-in for your app's customers</span></div>
+      <div class="tile"><span class="k">SECRETS</span><b>Secrets Manager &amp; Parameter Store</b><span>Passwords and config</span></div>
+      <div class="tile"><span class="k">DETECT</span><b>GuardDuty, Inspector, Security Hub</b><span>Threats and vulnerabilities</span></div>
+      <div class="tile"><span class="k">COMPLY</span><b>AWS Config</b><span>Configuration history and rules</span></div>
+      <div class="tile"><span class="k">OPERATE</span><b>Systems Manager</b><span>Shell, patching, automation</span></div>
+      <div class="tile"><span class="k">PROTECT</span><b>Shield, Firewall Manager, ACM</b><span>DDoS, central rules, certificates</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="ga" data-topic data-nav="AWS Global Accelerator" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">GA</div><h2>AWS Global Accelerator</h2><div class="sub">Gives your application two static anycast IP addresses that work worldwide, and carries user traffic over the AWS global network to the nearest healthy endpoint.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🛣️</div><p><b>An expressway entrance near every city.</b> Users join the AWS "expressway" at the closest edge location, instead of travelling the slow public internet roads all the way to your Region.</p></div>
+    <table class="cmp">
+      <tr><th></th><th>CloudFront</th><th>Global Accelerator</th></tr>
+      <tr><td><b>Main job</b></td><td>Cache content at the edge</td><td>Route traffic fast to your endpoints, no caching</td></tr>
+      <tr><td><b>Protocols</b></td><td>HTTP / HTTPS (and WebSocket)</td><td>TCP and UDP (any app)</td></tr>
+      <tr><td><b>IP addresses</b></td><td>Changing edge IPs (use DNS)</td><td><b>2 static anycast IPs</b> (or bring your own)</td></tr>
+      <tr><td><b>Failover</b></td><td>Origin failover per behavior</td><td>Seconds, across Regions, without DNS caching delays</td></tr>
+      <tr><td><b>Endpoints</b></td><td>S3, ALB, EC2, any HTTP origin</td><td>ALB, NLB, EC2, Elastic IPs</td></tr>
+    </table>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Gaming / VoIP / IoT over UDP", "static IPs to allow-list", "multi-Region fast failover" → <b>Global Accelerator</b>. "Cache images and videos" → <b>CloudFront</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="apigw" data-topic data-nav="Amazon API Gateway" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">API</div><h2>Amazon API Gateway</h2><div class="sub">A fully managed "front door" for APIs: it receives HTTP requests and passes them to Lambda, HTTP backends or AWS services, with security, throttling and monitoring built in.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>API type</th><th>Use for</th><th>Key features</th></tr>
+      <tr><td><b>HTTP API</b></td><td>Simple, low-cost, low-latency APIs (most new APIs)</td><td>JWT/OIDC authorizers, Lambda and HTTP integrations, auto-deploy.</td></tr>
+      <tr><td><b>REST API</b></td><td>Full-featured APIs, especially for partners</td><td>API keys and usage plans, request validation, caching, WAF integration, private APIs, more authorizer types.</td></tr>
+      <tr><td><b>WebSocket API</b></td><td>Two-way real-time apps: chat, live dashboards</td><td>Persistent connections, routes per message type.</td></tr>
+    </table>
+    <ul class="clean">
+      <li><b>Endpoint types (REST):</b> Edge-optimized (through CloudFront), Regional, Private (only from your VPC through an interface endpoint).</li>
+      <li><b>Throttling:</b> protects backends with steady-rate and burst limits per account, stage or usage plan. Clients get HTTP 429 when limited.</li>
+      <li><b>Timeout:</b> the default integration timeout is <b>29 seconds</b>. Regional and private REST APIs can request a higher quota; for long jobs, return quickly and process asynchronously.</li>
+      <li><b>Auth:</b> IAM, Cognito user pools, Lambda authorizers, JWT (HTTP API).</li>
+    </ul>
+    <div class="lab" data-lab="apigw">
+      <div class="lh"><h4>Practice 1 · Put an HTTP API in front of a Lambda function</h4><span class="badge">≈ 15 min</span><span class="badge">Free-tier friendly</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> expose the <code>hello-synnefo</code> Lambda function from the Serverless notes through API Gateway at <code>GET /hello</code>.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create (or reuse) the Python function <code>hello-synnefo</code> from <a href="serverless.html#lambda">Serverless Practice 1</a>. It reads <code>queryStringParameters</code>, which API Gateway also sends.</div></li>
+        <li><span class="n"></span><div>API Gateway (Mumbai) → <span class="ui">Create API</span> → <b>HTTP API</b> → <span class="ui">Build</span>. Integrations: <span class="ui">Add integration</span> → <b>Lambda</b> → Region ap-south-1 → <code>hello-synnefo</code>. API name <code>synnefo-api</code> → Next.</div></li>
+        <li><span class="n"></span><div>Routes: method <b>GET</b>, resource path <code>/hello</code>, target <code>hello-synnefo</code> → Next. Stages: keep <code>$default</code> with <b>Auto-deploy</b> on → Next → <span class="ui">Create</span>. (API Gateway adds the permission for it to invoke the function.)</div></li>
+        <li><span class="n"></span><div>Copy the <b>Invoke URL</b> and run:
+<pre>curl "&lt;invoke-url&gt;/hello?name=Anu"
+curl -i "&lt;invoke-url&gt;/nothing"      <span class="c"># no route → 404 from API Gateway</span></pre><span class="check">The first returns <code>{"message": "Hello Anu, from AWS Lambda!", …}</code>. The second returns <code>404 Not Found</code> without ever calling Lambda.</span></div></li>
+        <li><span class="n"></span><div>Open <span class="ui">Throttling</span> for the <code>$default</code> stage to see the rate and burst limits you could set.</div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Delete the API <code>synnefo-api</code>. Delete the function and its log group if you no longer need them.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"API keys and usage plans for partners", "request validation", "response caching" → <b>REST API</b>. "Cheapest simple API for Lambda" → <b>HTTP API</b>.</li>
+      <li>"Protect the backend from traffic spikes" → API Gateway <b>throttling</b>. "Real-time chat" → <b>WebSocket API</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="cognito" data-topic data-nav="Amazon Cognito" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">COG</div><h2>Amazon Cognito</h2><div class="sub">Sign-up, sign-in and access control for the users of <b>your</b> web and mobile apps: customers, not employees.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th></th><th>User pools</th><th>Identity pools</th></tr>
+      <tr><td><b>Answers</b></td><td>"<b>Who</b> is this user?" (authentication)</td><td>"What <b>AWS resources</b> may this user use?" (authorization)</td></tr>
+      <tr><td><b>Gives</b></td><td>A user directory, hosted login pages, MFA, social and SAML/OIDC sign-in; returns JWT tokens</td><td>Temporary AWS credentials (an IAM role) for signed-in or guest users</td></tr>
+      <tr><td><b>Example</b></td><td>"Sign in with Google" on your shopping site; API Gateway checks the JWT</td><td>App uploads a photo directly to S3 under the user's own prefix</td></tr>
+    </table>
+    <div class="alert info"><b>Cognito vs IAM Identity Center</b>Cognito is for your <b>customers</b> (millions of app users). IAM Identity Center is for your <b>employees</b> signing in to AWS accounts.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Mobile app sign-up/sign-in with social login" → <b>Cognito user pools</b>. "App users need temporary credentials to call S3/DynamoDB directly" → <b>Cognito identity pools</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="secrets" data-topic data-nav="Secrets Manager & Parameter Store" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">SEC</div><h2>AWS Secrets Manager and Systems Manager Parameter Store</h2><div class="sub">Two places to keep passwords, API keys and configuration out of your code, both encrypted with KMS.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th></th><th>Secrets Manager</th><th>Parameter Store</th></tr>
+      <tr><td><b>Best for</b></td><td>Secrets that must be <b>rotated automatically</b> (database passwords)</td><td>Configuration values and secrets that don't need rotation</td></tr>
+      <tr><td><b>Automatic rotation</b></td><td>Yes (built-in for RDS, Aurora, Redshift, DocumentDB; Lambda for others)</td><td>No</td></tr>
+      <tr><td><b>Cost</b></td><td>About USD 0.40 per secret per month + API calls (30-day free trial)</td><td><b>Standard: free</b> (up to 10,000 parameters, 4 KB each). Advanced: paid, 8 KB.</td></tr>
+      <tr><td><b>Cross-Region</b></td><td>Secret replication to other Regions</td><td>No built-in replication</td></tr>
+      <tr><td><b>Types</b></td><td>Secret strings or binary (often JSON)</td><td>String, StringList, SecureString (KMS-encrypted)</td></tr>
+    </table>
+    <div class="lab" data-lab="secrets">
+      <div class="lh"><h4>Practice 2 · Store and read a parameter and a secret</h4><span class="badge">≈ 10 min</span><span class="badge">CloudShell</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>In CloudShell (Mumbai), Parameter Store:
+<pre>aws ssm put-parameter --name /synnefo/dev/db_host --value "db.internal" --type String
+aws ssm put-parameter --name /synnefo/dev/api_key --value "demo-123" --type SecureString
+aws ssm get-parameter --name /synnefo/dev/api_key --query Parameter.Value --output text
+aws ssm get-parameter --name /synnefo/dev/api_key --with-decryption --query Parameter.Value --output text
+aws ssm get-parameters-by-path --path /synnefo/dev --with-decryption --query 'Parameters[].[Name,Value]' --output table</pre><span class="check">Without <code>--with-decryption</code> the SecureString value is encrypted text. With it you see <code>demo-123</code>. The path lets an app load all its settings at once.</span></div></li>
+        <li><span class="n"></span><div>Secrets Manager:
+<pre>aws secretsmanager create-secret --name synnefo/dev/db \
+  --secret-string '{"username":"admin","password":"Demo#2026"}'
+aws secretsmanager get-secret-value --secret-id synnefo/dev/db --query SecretString --output text</pre><span class="check">The JSON comes back. In the console, the secret's <span class="ui">Rotation</span> tab is where automatic rotation is turned on (for real RDS secrets).</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>
+<pre>aws ssm delete-parameters --names /synnefo/dev/db_host /synnefo/dev/api_key
+aws secretsmanager delete-secret --secret-id synnefo/dev/db --force-delete-without-recovery</pre>(Without the force flag, a secret waits 7–30 days before deletion.)</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Rotate credentials automatically" → <b>Secrets Manager</b>. "Store config cheaply / no rotation" → <b>Parameter Store</b>. Never put secrets in code, AMIs or plain environment variables.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="detect" data-topic data-nav="GuardDuty, Inspector, Security Hub" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">GD</div><h2>Amazon GuardDuty, Amazon Inspector and AWS Security Hub</h2><div class="sub">Three security services with names students mix up. Learn each one's job.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>Service</th><th>Job</th><th>How</th></tr>
+      <tr><td><b>GuardDuty</b></td><td>Threat <b>detection</b>: "something bad is happening"</td><td>Analyses CloudTrail, VPC Flow Logs and DNS logs (plus optional S3, EKS, RDS, Lambda and malware protection). No agents. Finds crypto-mining, contact with malicious IPs, stolen credentials in use.</td></tr>
+      <tr><td><b>Inspector</b></td><td><b>Vulnerability</b> scanning: "this could be attacked"</td><td>Scans EC2, ECR container images and Lambda functions for known software vulnerabilities (CVEs) and unintended network exposure.</td></tr>
+      <tr><td><b>Security Hub</b></td><td>One <b>dashboard</b> for all findings</td><td>Collects findings from GuardDuty, Inspector, Macie, Config and partners, and checks your accounts against security standards and best practices.</td></tr>
+      <tr><td><b>Detective</b></td><td><b>Investigate</b> a finding</td><td>Builds a graph of related activity to find the root cause.</td></tr>
+    </table>
+    <div class="lab" data-lab="guardduty">
+      <div class="lh"><h4>Practice 3 · See GuardDuty findings without being attacked</h4><span class="badge">≈ 10 min</span><span class="badge">30-day free trial</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>GuardDuty (Mumbai) → <span class="ui">Get started</span> → <span class="ui">Enable GuardDuty</span>. New accounts get a 30-day free trial.</div></li>
+        <li><span class="n"></span><div><span class="ui">Settings</span> → <b>Sample findings</b> → <span class="ui">Generate sample findings</span>.</div></li>
+        <li><span class="n"></span><div>Open <span class="ui">Findings</span>.<span class="check">Dozens of findings marked <b>[SAMPLE]</b>, such as <code>CryptoCurrency:EC2/BitcoinTool.B!DNS</code> or <code>UnauthorizedAccess:IAMUser/…</code>, each with severity, resource and recommended action.</span></div></li>
+        <li><span class="n"></span><div>Clean up: <span class="ui">Settings</span> → <b>Disable GuardDuty</b> (or Suspend) before the trial ends, unless you want to keep it.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Detect compromised instances / unusual API calls, no agents" → <b>GuardDuty</b>. "Scan EC2 and container images for CVEs" → <b>Inspector</b>. "Single view of security findings across accounts" → <b>Security Hub</b>. "Find PII in S3" → <b>Macie</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="config" data-topic data-nav="AWS Config" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">CFG</div><h2>AWS Config</h2><div class="sub">Records how every resource is configured over time and checks it against rules. "What did this security group look like last Tuesday, and is it compliant now?"</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li><b>Configuration recorder:</b> keeps a history (timeline) of each resource's settings and relationships.</li>
+      <li><b>Rules:</b> AWS managed rules (e.g. <code>encrypted-volumes</code>, <code>s3-bucket-public-read-prohibited</code>, <code>restricted-ssh</code>) or your own Lambda rules. Each resource is marked compliant or non-compliant.</li>
+      <li><b>Remediation:</b> run a Systems Manager Automation document to fix non-compliant resources, manually or automatically.</li>
+      <li><b>Conformance packs</b> group many rules (e.g. for a compliance standard). <b>Aggregators</b> show all accounts and Regions.</li>
+      <li>Priced per configuration item recorded and per rule evaluation.</li>
+    </ul>
+    <table class="cmp">
+      <tr><th>Question</th><th>Service</th></tr>
+      <tr><td>Who changed it?</td><td>CloudTrail</td></tr>
+      <tr><td>What did it look like before, and is it compliant?</td><td>AWS Config</td></tr>
+      <tr><td>How is it performing?</td><td>CloudWatch</td></tr>
+    </table>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Continuously audit resources against rules", "configuration history", "auto-remediate non-compliant resources" → <b>AWS Config</b> (+ SSM Automation).</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="ssm" data-topic data-nav="AWS Systems Manager" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">SSM</div><h2>AWS Systems Manager</h2><div class="sub">A toolbox for operating EC2 and on-premises servers at scale. The SSM Agent is pre-installed on Amazon Linux 2023 and many Windows and Ubuntu AMIs.</div></header>
+  <div class="body">
+    <div class="tiles">
+      <div class="tile"><span class="k">ACCESS</span><b>Session Manager</b><span>Browser/CLI shell with no inbound ports, no SSH keys and no bastion. Access controlled by IAM, sessions can be logged.</span></div>
+      <div class="tile"><span class="k">PATCH</span><b>Patch Manager</b><span>Scan and install OS patches on a schedule across fleets.</span></div>
+      <div class="tile"><span class="k">COMMANDS</span><b>Run Command</b><span>Run a script on hundreds of instances at once, no SSH.</span></div>
+      <div class="tile"><span class="k">CONFIG</span><b>Parameter Store</b><span>Config values and secrets (see above).</span></div>
+      <div class="tile"><span class="k">AUTOMATE</span><b>Automation</b><span>Runbooks, e.g. "create AMI and patch", used by Config remediation.</span></div>
+      <div class="tile"><span class="k">INVENTORY</span><b>Fleet Manager &amp; Inventory</b><span>See software and settings on every managed node.</span></div>
+    </div>
+    <p>To be managed, an instance needs the <b>SSM Agent</b>, an IAM role with <code>AmazonSSMManagedInstanceCore</code> (or Default Host Management Configuration), and a network path to SSM (internet/NAT, or SSM interface endpoints for fully private subnets).</p>
+    <div class="lab" data-lab="ssm">
+      <div class="lh"><h4>Practice 4 · Log in to an instance with no SSH port open</h4><span class="badge">≈ 15 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>IAM → <span class="ui">Roles → Create role</span> → AWS service → <b>EC2</b> → attach <code>AmazonSSMManagedInstanceCore</code> → name <code>ec2-ssm</code> → Create.</div></li>
+        <li><span class="n"></span><div>Launch <code>ssm-lab</code> (Amazon Linux 2023, t3.micro, default VPC with public IP). Key pair: <b>Proceed without a key pair</b>. Security group: create one with <b>no inbound rules at all</b>. Advanced details → IAM instance profile: <code>ec2-ssm</code>.</div></li>
+        <li><span class="n"></span><div>Wait 2–3 minutes. Systems Manager → <span class="ui">Fleet Manager</span> (or Session Manager → Start session).<span class="check"><code>ssm-lab</code> appears as a managed node, "Online".</span></div></li>
+        <li><span class="n"></span><div>EC2 → select <code>ssm-lab</code> → <span class="ui">Connect</span> → <b>Session Manager</b> tab → Connect. Run <code>whoami</code>, <code>sudo dnf -y update</code>, <code>curl -s https://checkip.amazonaws.com</code>.<span class="check">You're in as <code>ssm-user</code>, with no key pair, no port 22, and no bastion.</span></div></li>
+        <li><span class="n"></span><div>Run Command (optional): Systems Manager → <span class="ui">Run Command</span> → document <code>AWS-RunShellScript</code> → command <code>uptime</code> → target <code>ssm-lab</code> → Run → view output.</div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Terminate <code>ssm-lab</code> and delete its security group. Keep the <code>ec2-ssm</code> role for later if you like (roles are free).</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Remote shell without opening port 22 / without bastion, with audit logs" → <b>Session Manager</b>. "Patch thousands of instances on a schedule" → <b>Patch Manager</b>. "Run a command on many instances" → <b>Run Command</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="protect" data-topic data-nav="Shield, Firewall Manager, ACM" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">DDoS</div><h2>AWS Shield, AWS Firewall Manager and AWS Certificate Manager</h2></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th></th><th>Shield Standard</th><th>Shield Advanced</th></tr>
+      <tr><td><b>Cost</b></td><td>Free, automatic for everyone</td><td>USD 3,000 per month per organization, 1-year commitment, plus data transfer fees</td></tr>
+      <tr><td><b>Protects against</b></td><td>Common network and transport layer (L3/L4) DDoS attacks</td><td>Larger and more sophisticated attacks; with WAF also L7</td></tr>
+      <tr><td><b>Extras</b></td><td>—</td><td>Shield Response Team 24/7 (needs Business or Enterprise Support), <b>DDoS cost protection</b>, attack reports, health-based detection</td></tr>
+      <tr><td><b>Resources</b></td><td>All</td><td>CloudFront, Route 53, Global Accelerator, ELB, Elastic IPs (EC2)</td></tr>
+    </table>
+    <ul class="clean">
+      <li><b>AWS Firewall Manager:</b> centrally create and enforce WAF rules, Shield Advanced protections, security group policies and Network Firewall rules across all accounts in an organization, including resources created later.</li>
+      <li><b>AWS Certificate Manager (ACM):</b> free public TLS certificates that renew automatically, for ALB, CloudFront, API Gateway and more. For <b>CloudFront</b> the certificate must be in <b>us-east-1</b>; for an ALB or regional API, in the same Region as the resource.</li>
+    </ul>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"DDoS response team and cost protection" → <b>Shield Advanced</b>. "Same WAF rules across 50 accounts automatically" → <b>Firewall Manager</b>. "Free HTTPS certificate for ALB/CloudFront" → <b>ACM</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="optimize" data-topic data-nav="Compute Optimizer & Trusted Advisor" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#3f8624,#1d5f1d)">OPT</div><h2>AWS Compute Optimizer and AWS Trusted Advisor</h2></header>
+  <div class="body">
+    <ul class="clean">
+      <li><b>Compute Optimizer:</b> uses CloudWatch utilisation history to recommend right-sized EC2 instances, Auto Scaling groups, EBS volumes, Lambda memory and ECS-on-Fargate task sizes. Free to opt in.</li>
+      <li><b>Trusted Advisor:</b> checks your account against best practices in cost optimization, security, fault tolerance, performance, service limits and operational excellence. All checks need Business Support or higher; basic accounts get a core set.</li>
+    </ul>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Right-size over-provisioned instances based on usage data" → <b>Compute Optimizer</b>. "Check service quotas, open security groups, idle resources" → <b>Trusted Advisor</b>.</li></ul></div>
+  </div>
+</section>
+<!--exam-prep:start--><section class="card" id="practice" data-topic data-nav="Practice questions"><header><div class="svcico" style="background:linear-gradient(135deg,#037f0c,#025c09)">?</div><h2>Practice questions</h2><div class="sub">12 exam-style questions on this page's topics. Pick an answer, press <b>Check answer</b>, and read why. Your answers are saved in this browser.</div></header><div class="body"><div class="quiz" data-group="extras"></div><p style="margin-top:14px">Ready for a full test? <a href="mock-exam.html">Take the 65-question mock exam →</a></p></div></section><!--exam-prep:end-->
+
+<div class="pn"><a href="devtools.html"><small>← Previous</small><b>Developer Tools</b></a><a class="nx" href="exam-guide.html"><small>Next →</small><b>Exam guide: domains, Well-Architected and DR</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Exam prep: Also on the exam</span><span>Progress and answers are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/questions-mock.js"></script>
+<script src="assets/quiz.js"></script>
+<script src="assets/notes.js"></script>
+</body>
+</html>
