@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Management &amp; Governance · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="management">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html" class="cur"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 9 of 13</b> › Management &amp; Governance</div>
+<section class="hero">
+  <h1>Management &amp; Governance</h1>
+  <p>Build with code, watch everything, and control AWS from the console or terminal.</p>
+  <div class="meta"><span>8 syllabus topics</span><span>4 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="console" data-topic data-nav="AWS Management Console" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">UI</div><h2>AWS Management Console</h2><div class="sub">The web interface to every AWS service. Good for learning and one-off tasks. For repeatable work, use the CLI or CloudFormation.</div></header>
+  <div class="body">
+    <div class="tiles">
+      <div class="tile"><b>Region selector</b><span>Top right. Most services show only that Region's resources. Global ones (IAM, CloudFront, Route 53, Organizations) show "Global".</span></div>
+      <div class="tile"><b>Unified search</b><span>Press <code>Alt+S</code> (Option+S on Mac) to search services, features, docs.</span></div>
+      <div class="tile"><b>Favourites &amp; myApplications</b><span>Star services; group resources of one app with cost and health widgets.</span></div>
+      <div class="tile"><b>CloudShell</b><span>The <code>&gt;_</code> icon: a free browser terminal already logged in as you, with AWS CLI, Python, git. 1 GB persistent home per Region.</span></div>
+      <div class="tile"><b>Multi-session</b><span>Sign in to up to 5 identities/accounts at once in the same browser (turn on in the account menu).</span></div>
+      <div class="tile"><b>Amazon Q</b><span>The assistant icon: ask questions about AWS and your resources.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="cli" data-topic data-nav="AWS CLI" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">CLI</div><h2>AWS Command Line Interface (AWS CLI v2)</h2><div class="sub">Control every AWS service by typing commands. Same API as the console, but scriptable, repeatable and fast.</div></header>
+  <div class="body">
+    <h3>Command shape</h3>
+<pre>aws &lt;service&gt; &lt;action&gt; [--options]   [--region ap-south-1] [--output json|table|text|yaml] [--query '…'] [--profile name]
+aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,State.Name]' --output table</pre>
+    <table class="kv">
+      <tr><th>Point</th><th>Answer</th></tr>
+      <tr><td>Where settings live</td><td><code>~/.aws/config</code> (Region, output, SSO profiles) and <code>~/.aws/credentials</code> (access keys). Windows: <code>C:\Users\&lt;you&gt;\.aws\</code>.</td></tr>
+      <tr><td>Ways to log in</td><td>Best: <b>IAM Identity Center</b> (<code>aws configure sso</code>) or <b>roles</b> on EC2/CloudShell. Practice-only: access keys of an IAM user (<code>aws configure</code>).</td></tr>
+      <tr><td>Credential order</td><td>Command-line options → environment variables (<code>AWS_ACCESS_KEY_ID</code>…) → <code>~/.aws</code> files → container/instance role.</td></tr>
+      <tr><td><code>--query</code></td><td>JMESPath filter on the output, done on your side.</td></tr>
+      <tr><td><code>--filters</code></td><td>Filter done by AWS before sending results (faster for big lists).</td></tr>
+      <tr><td>Help</td><td><code>aws ec2 help</code>, <code>aws ec2 describe-instances help</code>.</td></tr>
+    </table>
+    <div class="lab" data-lab="cli">
+      <div class="lh"><h4>Practice 1 · Install, configure and drive AWS from your laptop</h4><span class="badge">≈ 30 min</span><span class="badge deck">From your slides: AWS CLI</span><span class="cnt"></span></div>
+      <div class="alert info" style="margin:12px 18px"><b>Correction to the class slides (slide 63)</b>The slide shows <code>aws get-caller-identity</code>. The correct command is <code>aws <b>sts</b> get-caller-identity</code>.</div>
+      <ol class="steps">
+        <li class="sec">Install</li>
+        <li><span class="n"></span><div>Install CLI v2. Linux:
+<pre>curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
+unzip awscliv2.zip &amp;&amp; sudo ./aws/install
+aws --version</pre>Windows: download and run <code>https://awscli.amazonaws.com/AWSCLIV2.msi</code>. macOS: <code>https://awscli.amazonaws.com/AWSCLIV2.pkg</code>.<span class="check"><code>aws-cli/2.x.x …</code></span></div></li>
+        <li class="sec">Configure (practice access key)</li>
+        <li><span class="n"></span><div>IAM → your practice user (not root!) → <span class="ui">Security credentials → Create access key</span> → use case <b>Command Line Interface</b> → tick confirmation → Create. Copy both keys now (the secret is shown only once).</div></li>
+        <li><span class="n"></span><div>
+<pre>aws configure
+<span class="c"># AWS Access Key ID:     AKIA...</span>
+<span class="c"># AWS Secret Access Key: ********</span>
+<span class="c"># Default region name:   ap-south-1</span>
+<span class="c"># Default output format: json        (json | text | table | yaml)</span>
+aws sts get-caller-identity
+cat ~/.aws/config ~/.aws/credentials</pre><span class="check">Your account ID and user ARN print. The two files hold what you typed. Never commit them to Git.</span></div></li>
+        <li class="sec">Use it</li>
+        <li><span class="n"></span><div>S3 (from the slides):
+<pre>aws s3 ls
+aws s3api create-bucket --bucket synnefo-cli-&lt;yourname&gt; --region ap-south-1 \
+  --create-bucket-configuration LocationConstraint=ap-south-1
+echo hi &gt; hi.txt &amp;&amp; aws s3 cp hi.txt s3://synnefo-cli-&lt;yourname&gt;/
+aws s3 ls s3://synnefo-cli-&lt;yourname&gt;/</pre>(<code>LocationConstraint</code> is needed for every Region except us-east-1.)</div></li>
+        <li><span class="n"></span><div>EC2 (from the slides, with a ready AMI lookup):
+<pre>AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+      --query Parameter.Value --output text)
+ID=$(aws ec2 run-instances --image-id $AMI --instance-type t3.micro \
+      --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=cli-vm}]' \
+      --query 'Instances[0].InstanceId' --output text)
+echo $ID
+aws ec2 wait instance-running --instance-ids $ID
+aws ec2 describe-instances --instance-ids $ID \
+  --query 'Reservations[0].Instances[0].[State.Name,PublicIpAddress,Placement.AvailabilityZone]' --output table
+aws ec2 terminate-instances --instance-ids $ID</pre><span class="check">The table shows running, a public IP and an AZ. The instance appears in the console too.</span></div></li>
+        <li><span class="n"></span><div>Filters vs query: <code>aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query 'Reservations[].Instances[].InstanceId' --output text</code></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div><code>aws s3 rb s3://synnefo-cli-&lt;yourname&gt; --force</code>. Then <b>deactivate and delete the access key</b> in IAM if you won't use it again (or keep it only on your own laptop).</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Script runs on EC2 and needs AWS access" → <b>instance role</b>, never <code>aws configure</code> with keys on the server. "Developers' CLI access with SSO" → <b><code>aws configure sso</code></b> with IAM Identity Center.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="cfn" data-topic data-nav="AWS CloudFormation" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">CFN</div><h2>AWS CloudFormation</h2><div class="sub">Infrastructure as Code: describe your AWS resources in a YAML/JSON <b>template</b>. CloudFormation creates, updates and deletes them together as a <b>stack</b>.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">📐</div><p><b>An architect's blueprint.</b> Hand the same blueprint to the builder twice and you get two identical houses. Change one line in the blueprint and the builder changes just that part. Tear down the house and every brick goes with it.</p></div>
+    <table class="kv">
+      <tr><th>Section</th><th>Meaning</th></tr>
+      <tr><td><code>Parameters</code></td><td>Inputs asked at deploy time (instance type, env name).</td></tr>
+      <tr><td><code>Mappings</code> / <code>Conditions</code></td><td>Lookup tables and if-logic (e.g. bigger instance in prod).</td></tr>
+      <tr><td><code>Resources</code></td><td>The only <b>required</b> section: what to create.</td></tr>
+      <tr><td><code>Outputs</code></td><td>Values to show or export (URL, IDs) for other stacks.</td></tr>
+      <tr><td>Intrinsic functions</td><td><code>!Ref</code>, <code>!GetAtt</code>, <code>!Sub</code>, <code>!Join</code>, <code>!If</code>, <code>!ImportValue</code>.</td></tr>
+    </table>
+    <div class="tiles">
+      <div class="tile"><b>Change sets</b><span>Preview exactly what an update will add, change or replace before running it.</span></div>
+      <div class="tile"><b>Rollback</b><span>If creation fails, everything created so far is rolled back automatically.</span></div>
+      <div class="tile"><b>Drift detection</b><span>Finds resources someone changed by hand outside CloudFormation.</span></div>
+      <div class="tile"><b>StackSets</b><span>Deploy the same stack to many accounts and Regions at once.</span></div>
+      <div class="tile"><b>DeletionPolicy</b><span><code>Retain</code> or <code>Snapshot</code> keeps data (e.g. an RDS snapshot) when the stack is deleted.</span></div>
+    </div>
+    <div class="lab" data-lab="cfn">
+      <div class="lh"><h4>Practice 2 · A web server stack: create, update, delete</h4><span class="badge">≈ 30 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Save this as <code>web.yaml</code> (spaces matter in YAML; use 2 spaces, no tabs):
+<pre>AWSTemplateFormatVersion: '2010-09-09'
+Description: Synnefo lab - one web server in the default VPC
+Parameters:
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small]
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value&lt;AWS::EC2::Image::Id&gt;
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+Resources:
+  WebSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow HTTP from anywhere
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+  WebServer:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      SecurityGroupIds: [!GetAtt WebSG.GroupId]
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          dnf install -y httpd
+          echo "&lt;h1&gt;Built by CloudFormation&lt;/h1&gt;" &gt; /var/www/html/index.html
+          systemctl enable --now httpd
+      Tags:
+        - Key: Name
+          Value: cfn-web
+Outputs:
+  WebURL:
+    Description: Open this in a browser
+    Value: !Sub 'http://${WebServer.PublicIp}'</pre></div></li>
+        <li><span class="n"></span><div>CloudFormation → <span class="ui">Create stack → With new resources</span> → <b>Upload a template file</b> → <code>web.yaml</code> → Next → stack name <code>web-stack</code> → keep t3.micro → Next → Next → Submit.</div></li>
+        <li><span class="n"></span><div>Watch the <span class="ui">Events</span> tab until <b>CREATE_COMPLETE</b>. Open <span class="ui">Outputs</span> → click <b>WebURL</b> (wait a minute for user data to finish).<span class="check">"Built by CloudFormation". <span class="ui">Resources</span> lists the SG and the instance with their real IDs.</span></div></li>
+        <li><span class="n"></span><div>Update with a change set: <span class="ui">Stack actions → Create change set for current stack</span> → use current template → change InstanceType to <code>t3.small</code> → create → open the change set.<span class="check">It shows <b>Modify</b> WebServer with Replacement <b>False</b>: an instance-type change stops and starts the instance (some interruption), it doesn't replace it. Execute it and watch UPDATE_COMPLETE.</span></div></li>
+        <li><span class="n"></span><div>Drift: in EC2, add an inbound rule (port 22) to the stack's SG by hand. Back in CloudFormation: <span class="ui">Stack actions → Detect drift</span> → View drift results.<span class="check">WebSG shows <b>MODIFIED</b> with the extra rule highlighted.</span></div></li>
+        <li><span class="n"></span><div>Clean up: <span class="ui">Delete</span> the stack.<span class="check">The instance and the SG are both deleted for you. That's the big advantage of stacks.</span></div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Repeatable environments in many accounts/Regions" → <b>CloudFormation StackSets</b>. "Preview updates" → <b>change sets</b>.</li>
+      <li>"Keep the database when the stack is deleted" → <b>DeletionPolicy: Snapshot/Retain</b>.</li>
+      <li>"Write infra in Python/TypeScript" → <b>AWS CDK</b> (generates CloudFormation). Terraform (by HashiCorp) is a popular non-AWS tool that does the same job across many clouds.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="cloudwatch" data-topic data-nav="Amazon CloudWatch" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">CW</div><h2>Amazon CloudWatch</h2><div class="sub">Monitoring and observability: metrics, logs, alarms and dashboards for AWS resources and your apps.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🩺</div><p><b>A hospital monitor.</b> Metrics are the heart-rate line. Alarms are the beep when it crosses a limit. Logs are the doctor's notes. A dashboard is the screen at the nurses' station showing all patients.</p></div>
+    <table class="kv">
+      <tr><th>Feature</th><th>What to remember</th></tr>
+      <tr><td>Metrics</td><td>Numbers over time, grouped in <b>namespaces</b> (<code>AWS/EC2</code>) with <b>dimensions</b> (InstanceId). EC2 sends basic metrics every <b>5 min</b> free; detailed monitoring = every 1 min (paid).</td></tr>
+      <tr><td>Not by default</td><td>EC2 <b>memory</b> and <b>disk-space</b> usage are <b>not</b> sent by AWS (the hypervisor can't see inside the OS). Install the <b>CloudWatch agent</b> to send them.</td></tr>
+      <tr><td>Alarms</td><td>States <b>OK</b>, <b>ALARM</b>, <b>INSUFFICIENT_DATA</b>. Actions: notify SNS, Auto Scaling, EC2 stop/terminate/reboot/recover, Systems Manager.</td></tr>
+      <tr><td>Logs</td><td>Log groups → log streams. Set <b>retention</b> (default: never expire!). Search with <b>Logs Insights</b> queries. Metric filters turn log patterns into metrics.</td></tr>
+      <tr><td>Dashboards</td><td>Custom graphs of any metrics, even cross-Region and cross-account.</td></tr>
+      <tr><td>Others</td><td>Synthetics (canaries test your URL), Application Signals, Container/Lambda Insights, cross-account observability.</td></tr>
+    </table>
+    <h3>CloudWatch vs CloudTrail (from your slides, slide 79)</h3>
+    <table class="cmp">
+      <tr><th></th><th>CloudWatch</th><th>CloudTrail</th></tr>
+      <tr><td><b>Answers</b></td><td>"<b>How</b> is it performing?" (CPU, errors, latency)</td><td>"<b>Who</b> did <b>what</b>?" (API calls)</td></tr>
+      <tr><td><b>Data</b></td><td>Metrics, logs, alarms</td><td>Events of every API call</td></tr>
+      <tr><td><b>Example</b></td><td>Alarm when CPU &gt; 80% for 10 min</td><td>Find who terminated the prod server</td></tr>
+      <tr><td><b>Together</b></td><td colspan="2">CloudTrail can send events to CloudWatch Logs, and a CloudWatch alarm can then alert on e.g. "root user signed in".</td></tr>
+    </table>
+    <div class="lab" data-lab="cw">
+      <div class="lh"><h4>Practice 3 · Dashboard + CPU alarm that emails you</h4><span class="badge">≈ 30 min</span><span class="badge deck">From your slides: CloudWatch</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Launch <code>cw-lab</code> (t3.micro). In <span class="ui">Monitoring</span> during launch, or later via <span class="ui">Actions → Monitor and troubleshoot → Manage detailed monitoring</span>, enable detailed monitoring for 1-minute data (small cost, makes the lab faster).</div></li>
+        <li class="sec">Dashboard (from the slides)</li>
+        <li><span class="n"></span><div>CloudWatch → <span class="ui">Dashboards → Create dashboard</span> → <code>synnefo-ec2</code> → widget <b>Line</b> → Metrics → <b>EC2 → Per-Instance Metrics</b> → tick <code>CPUUtilization</code>, <code>NetworkIn</code>, <code>EBSWriteBytes</code> for <code>cw-lab</code> → Create widget → Save.</div></li>
+        <li class="sec">Alarm</li>
+        <li><span class="n"></span><div><span class="ui">Alarms → Create alarm → Select metric</span> → EC2 → Per-Instance → <code>cw-lab</code> CPUUtilization → period <b>1 minute</b>, statistic Average → Greater than <b>70</b> → Datapoints to alarm <b>2 out of 2</b> → Next.</div></li>
+        <li><span class="n"></span><div>Notification: In alarm → <b>Create new topic</b> <code>cpu-alerts</code> with your email → Create topic → Next → name <code>cw-lab-cpu-high</code> → Create alarm. <b>Confirm the subscription</b> from the email AWS sends.</div></li>
+        <li><span class="n"></span><div>SSH into <code>cw-lab</code> and load the CPU for 5 minutes:
+<pre>for i in $(seq $(nproc)); do timeout 300 sh -c 'while :; do :; done' &amp; done</pre><span class="check">Within ~3 minutes the dashboard line climbs, the alarm turns red <b>In alarm</b>, and you get an email. After the loop ends it returns to <b>OK</b>.</span></div></li>
+        <li class="sec">Logs (bonus)</li>
+        <li><span class="n"></span><div>CloudWatch → <span class="ui">Logs → Log groups</span>. If you did the DataSync or Lambda labs you'll see their groups. Open one → <span class="ui">Actions → Edit retention</span> → 1 week. Try <span class="ui">Logs Insights</span> with <code>fields @timestamp, @message | sort @timestamp desc | limit 20</code>.</div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Terminate <code>cw-lab</code>. Delete the alarm, the dashboard, and the SNS topic <code>cpu-alerts</code> with its subscription. (Up to 3 dashboards and 10 standard alarms are in the free tier, but tidy up anyway.)</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Monitor EC2 memory/disk usage" → <b>CloudWatch agent</b>. "Automatically recover an impaired instance" → alarm with <b>EC2 recover</b> action.</li>
+      <li>"Search logs from many sources with a query language" → <b>CloudWatch Logs Insights</b>.</li>
+      <li>"Who/what changed?" → CloudTrail. "Track config history and compliance of resources" → <b>AWS Config</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="trail-vs" data-topic data-nav="AWS CloudTrail" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">CT</div><h2>AWS CloudTrail (in Management &amp; Governance)</h2><div class="sub">The syllabus lists CloudTrail in two groups. The full notes and lab are in the Security notes.</div></header>
+  <div class="body">
+    <p>From the governance side, remember: CloudTrail is the <b>audit record</b> for compliance. Use an <b>organization trail</b> from the management account to log every account into one central S3 bucket, protect it with S3 Object Lock and log file validation, and query it with CloudTrail Lake or Athena.</p>
+    <p><a href="security.html#cloudtrail">→ Open the CloudTrail notes and Practice 4 in Security</a></p>
+  </div>
+</section>
+
+<section class="card" id="health" data-topic data-nav="AWS Health Dashboard" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">HD</div><h2>AWS Health Dashboard</h2><div class="sub">Tells you when an AWS problem or planned change affects <b>your</b> resources.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li><b>Service health</b> (public): the status of every AWS service in every Region.</li>
+      <li><b>Your account health</b>: personalised events, e.g. "EC2 instance i-123 is scheduled for retirement", "RDS maintenance", "your certificate is expiring", open issues in your Region.</li>
+      <li>Send Health events to <b>EventBridge</b> to alert or auto-fix. Organization view shows all accounts.</li>
+    </ul>
+    <div class="lab" data-lab="health">
+      <div class="lh"><h4>Quick try-out · Look at your account health</h4><span class="badge">≈ 5 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Console bell icon → <span class="ui">AWS Health</span>, or search <b>Health Dashboard</b>. Open <span class="ui">Your account health</span> → Open and recent issues, Scheduled changes, Other notifications.</div></li>
+        <li><span class="n"></span><div>Open <span class="ui">Service health</span> and filter Region <b>Asia Pacific (Mumbai)</b>.<span class="check">You see the status history for Mumbai services.</span></div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Be notified automatically when AWS schedules maintenance on your instances" → <b>AWS Health + EventBridge</b> rule → SNS/Lambda.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="amp" data-topic data-nav="Managed Prometheus" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">AMP</div><h2>Amazon Managed Service for Prometheus</h2><div class="sub">Prometheus-compatible metric storage and querying (PromQL), run by AWS. You don't run or scale Prometheus servers yourself.</div></header>
+  <div class="body">
+    <p><b>What is Prometheus?</b> A very popular open-source monitoring tool. It regularly collects numbers (metrics) such as CPU, memory, requests per second from apps and servers, stores them with timestamps, and lets you query them with its own language, <b>PromQL</b>. It is the standard way to monitor Kubernetes.</p>
+    <ul class="clean">
+      <li>You create a <b>workspace</b>. Collectors (Prometheus agent, AWS Distro for OpenTelemetry, or AWS's <b>managed collector</b> for EKS) <b>remote-write</b> metrics into it.</li>
+      <li>Highly available across AZs, keeps data for 150 days by default (configurable), and is secured with IAM.</li>
+      <li>Most used for <b>Kubernetes / EKS</b> and container monitoring, with no Prometheus servers to run yourself.</li>
+    </ul>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Already use Prometheus for containers, want it managed and scalable" → <b>Managed Service for Prometheus</b> (+ Managed Grafana for dashboards).</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="amg" data-topic data-nav="Managed Grafana" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">AMG</div><h2>Amazon Managed Grafana</h2><div class="sub"><b>Grafana</b> is a popular open-source tool for drawing live dashboards (graphs, gauges, alerts) from many data sources. Amazon Managed Grafana gives you Grafana workspaces for dashboards over CloudWatch, Managed Prometheus, X-Ray, OpenSearch, Athena, Timestream and many third-party sources.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li>Users sign in through <b>IAM Identity Center</b> or a SAML identity provider. No local Grafana passwords.</li>
+      <li>AWS patches and scales Grafana. Priced per active editor/viewer user per month.</li>
+    </ul>
+    <div class="alert warn"><b>No hands-on practice</b>A workspace is billed per active user, and it needs IAM Identity Center or SAML sign-in set up. For the exam, recognise when to choose it.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Visualise metrics from many AWS accounts and data sources with SSO login, no servers" → <b>Managed Grafana</b>.</li></ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="migration.html"><small>← Previous group</small><b>Migration &amp; Transfer</b></a><a class="nx" href="serverless.html"><small>Next group →</small><b>Serverless</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 9: Management &amp; Governance</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

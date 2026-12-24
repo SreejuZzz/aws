@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer Tools · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="devtools">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html" class="cur"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 13 of 13</b> › Developer Tools</div>
+<section class="hero">
+  <h1>Developer Tools</h1>
+  <p>Find where a slow or failing request is spending its time.</p>
+  <div class="meta"><span>1 syllabus topics</span><span>1 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="xray" data-topic data-nav="AWS X-Ray" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#c7131f,#8a0d16)">XR</div><h2>AWS X-Ray (distributed tracing)</h2><div class="sub">Follows a single user request as it travels through API Gateway, Lambda, ECS, DynamoDB, SQS and so on, so you can see where it was slow or where it failed.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">📦</div><p><b>A courier tracking page.</b> Your parcel (request) went Kochi hub → Chennai hub → delivery van. Tracking shows each stop and how long it waited there. If the parcel is late, you know exactly which hub held it up.</p></div>
+    <figure>
+      <svg viewBox="0 0 860 170" role="img" aria-label="Trace timeline">
+        <text x="10" y="20" font-size="12.5" font-weight="800">One trace (request ID 1-6789…) · total 820 ms</text>
+        <g font-size="12" font-weight="700">
+          <text x="10" y="52">API Gateway</text><rect x="170" y="38" width="660" height="20" rx="4" fill="#e9ebed"/><text x="836" y="52" text-anchor="end" font-weight="400">820 ms</text>
+          <text x="10" y="84">Lambda: checkout</text><rect x="190" y="70" width="620" height="20" rx="4" fill="#ffe8cc"/><text x="806" y="84" text-anchor="end" font-weight="400">780 ms</text>
+          <text x="10" y="116">↳ DynamoDB GetItem</text><rect x="210" y="102" width="40" height="20" rx="4" fill="#d7f5d9"/><text x="256" y="116" font-weight="400">18 ms</text>
+          <text x="10" y="148">↳ Payment API (HTTP)</text><rect x="270" y="134" width="520" height="20" rx="4" fill="#ffe2e2" stroke="#d91515"/><text x="784" y="148" text-anchor="end" font-weight="400" fill="#d91515">690 ms ← slow!</text>
+        </g>
+      </svg>
+      <figcaption>Segments (one per service) and subsegments (calls inside them) on one timeline.</figcaption>
+    </figure>
+    <table class="kv">
+      <tr><th>Word</th><th>Meaning</th></tr>
+      <tr><td>Trace</td><td>Everything that happened for one request, end to end. Linked by a trace ID header passed along.</td></tr>
+      <tr><td>Segment / subsegment</td><td>Work done by one service / one call inside it (DB query, HTTP call).</td></tr>
+      <tr><td>Trace map (service map)</td><td>A diagram of all services with their latency and error rates.</td></tr>
+      <tr><td>Sampling</td><td>Only a percentage of requests are traced to save cost (by default the first request each second + 5% of the rest).</td></tr>
+      <tr><td>Annotations</td><td>Indexed key-values (e.g. <code>customer_tier=gold</code>) you can filter traces by.</td></tr>
+    </table>
+    <div class="alert warn"><b>Important change (2026)</b>The <b>X-Ray SDKs and the X-Ray daemon</b> went into <b>maintenance mode on 25 Feb 2026</b> (security fixes only) and reach <b>end of support on 25 Feb 2027</b>. AWS now recommends <b>OpenTelemetry</b> (AWS Distro for OpenTelemetry, or the CloudWatch agent) to send traces. The X-Ray <b>service</b> still receives and shows traces, now inside <b>CloudWatch</b> (Trace Map, Application Signals).</div>
+    <div class="lab" data-lab="xray">
+      <div class="lh"><h4>Quick try-out · Trace a Lambda function</h4><span class="badge">≈ 15 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create (or reuse) the <code>hello-synnefo</code> function from the Serverless notes.</div></li>
+        <li><span class="n"></span><div><span class="ui">Configuration → Monitoring and operations tools → Edit</span> → turn on <b>X-Ray active tracing</b> (newer consoles may call it <b>Lambda service traces</b>) → Save. Lambda adds the needed X-Ray permission to the execution role.</div></li>
+        <li><span class="n"></span><div>Run <span class="ui">Test</span> 5–10 times (or call its Function URL).</div></li>
+        <li><span class="n"></span><div>Open <b>CloudWatch → Application Signals / X-Ray traces → Trace Map</b> and <b>Traces</b>.<span class="check">A map node for <code>hello-synnefo</code>, and a trace list. Open one trace: you see the Lambda service segment and the function segment with <b>Initialization</b> (cold start) on the first call only.</span></div></li>
+        <li><span class="n"></span><div>Clean up: turn tracing off, or delete the function if you're done with it.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Find which microservice adds latency / errors in a distributed app" → <b>X-Ray</b> (tracing). "Who called the API?" → CloudTrail. "CPU high?" → CloudWatch metrics.</li>
+      <li>"Trace across Lambda, API Gateway and ECS, using an open standard" → <b>AWS Distro for OpenTelemetry → X-Ray / CloudWatch</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="integration.html"><small>← Previous group</small><b>Application Integration</b></a><a class="nx" href="index.html"><small>Done →</small><b>Back to all groups</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 13: Developer Tools</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

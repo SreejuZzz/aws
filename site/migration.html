@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migration &amp; Transfer · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="migration">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html" class="cur"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 8 of 13</b> › Migration &amp; Transfer</div>
+<section class="hero">
+  <h1>Migration &amp; Transfer</h1>
+  <p>Move servers, databases and files from your data centre into AWS.</p>
+  <div class="meta"><span>5 syllabus topics</span><span>1 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="seven-rs" data-topic data-nav="The 7 Rs of migration">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">7R</div><h2>Before the tools: the 7 Rs</h2><div class="sub">Every application in a migration gets one of these decisions. The services on this page help with each.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>Strategy</th><th>Meaning</th><th>Example tool</th></tr>
+      <tr><td><b>Rehost</b> (lift and shift)</td><td>Move servers as they are to EC2</td><td>Application Migration Service</td></tr>
+      <tr><td><b>Replatform</b> (lift, tinker, shift)</td><td>Small change, e.g. self-run MySQL → RDS</td><td>Database Migration Service</td></tr>
+      <tr><td><b>Repurchase</b></td><td>Switch to a SaaS product</td><td>—</td></tr>
+      <tr><td><b>Refactor / re-architect</b></td><td>Rebuild cloud-native (containers, serverless)</td><td>ECS, Lambda…</td></tr>
+      <tr><td><b>Relocate</b></td><td>Move a whole VMware environment as is</td><td>VMware Cloud on AWS (Compute notes)</td></tr>
+      <tr><td><b>Retain</b></td><td>Keep on-premises for now</td><td>—</td></tr>
+      <tr><td><b>Retire</b></td><td>Switch it off; no one uses it</td><td>—</td></tr>
+    </table>
+    <figure>
+      <svg viewBox="0 0 860 120" role="img" aria-label="Migration phases">
+        <defs><marker id="m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#016d5c"/></marker></defs>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="10" y="30" width="190" height="60" rx="30" fill="#e0f7f3" stroke="#01a88d"/><text x="105" y="56">1. Discover</text><text x="105" y="74" font-weight="400" font-size="11">Application Discovery / Transform</text>
+          <rect x="230" y="30" width="190" height="60" rx="30" fill="#e0f7f3" stroke="#01a88d"/><text x="325" y="56">2. Servers</text><text x="325" y="74" font-weight="400" font-size="11">Application Migration Service</text>
+          <rect x="450" y="30" width="190" height="60" rx="30" fill="#e0f7f3" stroke="#01a88d"/><text x="545" y="56">3. Databases</text><text x="545" y="74" font-weight="400" font-size="11">Database Migration Service</text>
+          <rect x="670" y="30" width="180" height="60" rx="30" fill="#e0f7f3" stroke="#01a88d"/><text x="760" y="56">4. Files</text><text x="760" y="74" font-weight="400" font-size="11">DataSync · Transfer Family</text>
+        </g>
+        <g stroke="#016d5c" stroke-width="1.8" marker-end="url(#m1)"><path d="M200 60 L228 60"/><path d="M420 60 L448 60"/><path d="M640 60 L668 60"/></g>
+      </svg>
+    </figure>
+    <div class="alert info"><b>What changed recently</b><b style="display:inline">AWS Application Discovery Service</b> and <b style="display:inline">AWS Migration Hub</b> stopped accepting new customers on <b style="display:inline">7 Nov 2025</b>. Existing users can continue. AWS recommends <b style="display:inline">AWS Transform</b> for new migration projects. The exam may still ask about them by their old names.</div>
+  </div>
+</section>
+
+<section class="card" id="ads" data-topic data-nav="Application Discovery Service" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">ADS</div><h2>AWS Application Discovery Service</h2><div class="sub">Collects information about your on-premises servers (CPU, RAM, disk, running processes, network connections) to plan a migration.</div></header>
+  <div class="body">
+    <table class="kv">
+      <tr><th>Method</th><th>How</th></tr>
+      <tr><td>Agentless Collector</td><td>A VM in your VMware vCenter that reads VM inventory and performance. No software on each server.</td></tr>
+      <tr><td>Discovery Agent</td><td>Installed on each server (Linux/Windows). Also captures running processes and <b>network dependencies</b> between servers.</td></tr>
+      <tr><td>Import</td><td>Upload a spreadsheet of your servers.</td></tr>
+    </table>
+    <p>Its output answers: "Which servers talk to each other, so must move together?" and "What EC2 size matches each server?"</p>
+    <div class="alert warn"><b>No hands-on practice</b>Closed to new customers since Nov 2025 (use AWS Transform instead), and it needs on-premises servers.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Find server dependencies and utilisation before migrating" → <b>Application Discovery Service</b> (agent-based for dependencies).</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="mgn" data-topic data-nav="Application Migration Service" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">MGN</div><h2>AWS Application Migration Service (MGN)</h2><div class="sub">AWS's main lift-and-shift tool. Continuously copies whole servers (physical, VMware, Hyper-V, or other clouds) into AWS, then launches them as EC2 instances with minutes of downtime.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🏠</div><p><b>Like moving house while still living in the old one.</b> A moving team copies everything to the new house day by day. On moving day, you do one last quick copy, walk over, and switch on the lights. That's the <b>cutover</b>.</p></div>
+    <ol class="clean">
+      <li><b>Install the replication agent</b> on each source server.</li>
+      <li>MGN copies the disks to a <b>staging area</b> in your AWS account (small replication servers + cheap EBS), then keeps them in sync continuously (block-level replication).</li>
+      <li><b>Launch test instances</b> to check the app works on AWS. The source keeps running.</li>
+      <li><b>Cutover:</b> stop the app on the source, let the last changes sync, launch the cutover instances, point DNS to them.</li>
+      <li>Optionally apply <b>post-launch actions</b> (install SSM agent, modernise OS, etc.).</li>
+    </ol>
+    <div class="alert info"><b>Price</b>Each server gets free MGN use for a set number of replication hours (enough for a normal migration). You still pay for the staging EC2/EBS. It also powers <b>AWS Elastic Disaster Recovery</b> (DRS), which uses the same idea for DR.</div>
+    <div class="alert warn"><b>No hands-on practice in class</b>Needs a source server outside AWS and runs staging resources. (Advanced students can practise by "migrating" a VM from VirtualBox on their laptop.)</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Rehost hundreds of servers with minimal downtime and no app changes" → <b>Application Migration Service</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="dms" data-topic data-nav="Database Migration Service" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">DMS</div><h2>AWS Database Migration Service (DMS)</h2><div class="sub">Moves data from one database to another while the source keeps running. Same engine (MySQL → RDS MySQL) or different engines (Oracle → Aurora PostgreSQL).</div></header>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 860 140" role="img" aria-label="DMS replication">
+        <defs><marker id="m2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#016d5c"/></marker></defs>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="10" y="35" width="190" height="70" rx="10" fill="#f4f4f4" stroke="#d1d5db"/><text x="105" y="65">Source DB</text><text x="105" y="83" font-weight="400" font-size="11">on-prem Oracle (still running)</text>
+          <rect x="320" y="25" width="220" height="90" rx="12" fill="#e0f7f3" stroke="#01a88d" stroke-width="2"/><text x="430" y="58">DMS</text><text x="430" y="78" font-weight="400" font-size="11">replication instance or Serverless</text><text x="430" y="94" font-weight="400" font-size="11">task: full load + CDC</text>
+          <rect x="660" y="35" width="190" height="70" rx="10" fill="#e8ecff" stroke="#2e27ad"/><text x="755" y="65">Target DB</text><text x="755" y="83" font-weight="400" font-size="11">Aurora PostgreSQL</text>
+        </g>
+        <g stroke="#016d5c" stroke-width="1.8" marker-end="url(#m2)"><path d="M200 70 L318 70"/><path d="M540 70 L658 70"/></g>
+      </svg>
+    </figure>
+    <table class="kv">
+      <tr><th>Part</th><th>Meaning</th></tr>
+      <tr><td>Endpoints</td><td>Connection details of the source and the target.</td></tr>
+      <tr><td>Replication instance / DMS Serverless</td><td>The machine that does the copying.</td></tr>
+      <tr><td>Task type</td><td><b>Full load</b> (copy everything once), <b>CDC</b> (change data capture: keep copying new changes), or <b>full load + CDC</b> for minimal downtime.</td></tr>
+      <tr><td>Schema conversion</td><td>For different engines, <b>DMS Schema Conversion</b> (or the older desktop AWS SCT) converts tables, views and procedures first.</td></tr>
+    </table>
+    <div class="alert warn"><b>No hands-on practice in class</b>A full lab needs two databases plus a replication instance (about an hour of paid resources). If you want to try: create an RDS MySQL source and target from the Database notes, then a DMS Serverless replication with "full load", and delete everything the same day.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Migrate a database with minimal downtime" → <b>DMS full load + CDC</b>.</li>
+      <li>"Oracle/SQL Server → Aurora PostgreSQL" → <b>DMS Schema Conversion (SCT)</b> + DMS.</li>
+      <li>"Continuously replicate a DB into S3/Redshift for analytics" → DMS with CDC (or zero-ETL where supported).</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="datasync" data-topic data-nav="AWS DataSync" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">DS</div><h2>AWS DataSync</h2><div class="sub">Fast, automated copying of files and objects over the network: on-premises NFS/SMB/HDFS/object storage ↔ S3, EFS, FSx, and between AWS storage services or other clouds.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li>An <b>agent</b> (VM) is needed for on-premises or other-cloud sources. Copies <b>between AWS storage services</b> (e.g. S3 → EFS) need no agent.</li>
+      <li>Handles encryption, integrity checks, retries, scheduling, bandwidth limits, and incremental copies (only changed files).</li>
+      <li>Charged per GB copied.</li>
+    </ul>
+    <div class="lab" data-lab="datasync">
+      <div class="lh"><h4>Quick try-out · Copy one S3 bucket to another (no agent)</h4><span class="badge">≈ 20 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create buckets <code>ds-src-&lt;yourname&gt;</code> and <code>ds-dst-&lt;yourname&gt;</code>. Upload a few small files into <code>ds-src</code>.</div></li>
+        <li><span class="n"></span><div>DataSync → <span class="ui">Tasks → Create task</span> → source location: <b>Create a new location</b> → Amazon S3 → bucket <code>ds-src</code> → IAM role: <b>Autogenerate</b> → Next.</div></li>
+        <li><span class="n"></span><div>Destination: new location → Amazon S3 → <code>ds-dst</code> → Autogenerate role → Next. Name <code>s3-copy</code>, keep defaults (verify data, copy only changed data) → logging: autogenerate log group → Next → Create task.</div></li>
+        <li><span class="n"></span><div><span class="ui">Start → Start with defaults</span>. Open the execution.<span class="check">Status goes Launching → Preparing → Transferring → Verifying → <b>Success</b>, with the file count. <code>ds-dst</code> now has the files. Run it again: 0 files transferred, because nothing changed.</span></div></li>
+        <li><span class="n"></span><div>Clean up: delete the task and both locations, empty and delete both buckets, delete the CloudWatch log group.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Move 50 TB of files from an on-prem NAS to EFS/S3 over the network, automated and verified" → <b>DataSync</b>. "Keep using files on-prem with cloud backing" → <b>Storage Gateway</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="transfer" data-topic data-nav="AWS Transfer Family" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">SFTP</div><h2>AWS Transfer Family</h2><div class="sub">Managed SFTP, FTPS, FTP and AS2 servers whose files are stored directly in S3 or EFS. Partners keep using their old file-transfer tools.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li>Real use: a bank partner sends daily CSV files by SFTP → they land in S3 → a Lambda processes them.</li>
+      <li>Users can be <b>service-managed</b> (SSH keys) or come from a custom identity provider / AD.</li>
+      <li>Also: <b>web apps</b> (browser file upload/download for business users) and <b>SFTP connectors</b> (push files to a partner's SFTP server).</li>
+      <li>Charged per hour while the server endpoint is on, plus per GB.</li>
+    </ul>
+    <div class="alert warn"><b>No hands-on practice in class</b>The server bills every hour it exists. If you try it, create a public SFTP server with service-managed users, connect with <code>sftp -i key user@server-endpoint</code>, upload a file, see it in S3, then delete the server right away.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Partners must keep using SFTP, files should land in S3, no servers to manage" → <b>Transfer Family</b>.</li></ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="analytics-ml.html"><small>← Previous group</small><b>Machine Learning &amp; Analytics</b></a><a class="nx" href="management.html"><small>Next group →</small><b>Management &amp; Governance</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 8: Migration &amp; Transfer</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

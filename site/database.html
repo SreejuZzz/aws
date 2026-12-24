@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="database">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html" class="cur"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 6 of 13</b> › Database</div>
+<section class="hero">
+  <h1>Database</h1>
+  <p>Managed databases: relational, key-value, cache, wide-column, search and warehouse.</p>
+  <div class="meta"><span>7 syllabus topics</span><span>4 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="pickdb" data-topic data-nav="Choosing a database">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#4d72f3,#2e27ad)">DB</div><h2>Which database for which job (read first)</h2><div class="sub">AWS has a "purpose-built" database for each kind of data. The exam tests whether you can pick the right one.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>Data looks like…</th><th>Example</th><th>AWS service</th></tr>
+      <tr><td>Tables with relations, SQL, transactions</td><td>Orders, invoices, users</td><td>RDS, Aurora</td></tr>
+      <tr><td>Key → value / documents, huge scale, ms speed</td><td>Shopping cart, game state, IoT readings</td><td>DynamoDB</td></tr>
+      <tr><td>In-memory, microseconds, temporary</td><td>Cache, sessions, leaderboards</td><td>ElastiCache (Valkey / Redis OSS / Memcached)</td></tr>
+      <tr><td>Wide-column, Cassandra apps</td><td>Time-series at scale, existing Cassandra code</td><td>Amazon Keyspaces</td></tr>
+      <tr><td>Full-text search, log analytics</td><td>Product search box, log dashboards</td><td>Amazon OpenSearch Service</td></tr>
+      <tr><td>Analytics over billions of rows (OLAP)</td><td>Sales reports across years</td><td>Amazon Redshift</td></tr>
+    </table>
+    <div class="alert info"><b>Managed vs on EC2</b>You <i>can</i> install MySQL on an EC2 instance yourself, but then you patch, back up, and handle failover yourself. Managed databases (RDS, Aurora…) do that for you. Choose EC2 only when you need OS-level access or an engine AWS doesn't offer.</div>
+  </div>
+</section>
+
+<section class="card" id="rds" data-topic data-nav="Amazon RDS" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#4d72f3,#2e27ad)">RDS</div><h2>Amazon RDS (Relational Database Service)</h2><div class="sub">Managed relational databases: AWS handles hardware, installation, patching, backups and failover. You handle your schema, queries and data.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🍽️</div><p><b>A restaurant vs cooking at home.</b> With MySQL on EC2 you buy the gas, cook and wash the plates. With RDS you just order (run SQL). The kitchen (OS, patching, backups) is not your problem, and you can't walk into it either (no SSH).</p></div>
+    <p><b>Engines:</b> MySQL, PostgreSQL, MariaDB, Oracle, Microsoft SQL Server, IBM Db2, and Aurora (below).</p>
+    <h3>High availability vs read scaling (most-tested RDS idea)</h3>
+    <figure>
+      <svg viewBox="0 0 860 230" role="img" aria-label="Multi-AZ standby versus read replicas">
+        <defs><marker id="d1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2e27ad"/></marker></defs>
+        <text x="200" y="20" text-anchor="middle" font-size="13" font-weight="800">Multi-AZ: for availability</text>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="40" y="50" width="140" height="60" rx="10" fill="#e8ecff" stroke="#2e27ad" stroke-width="2"/><text x="110" y="78">Primary</text><text x="110" y="96" font-weight="400" font-size="11">AZ-a · read+write</text>
+          <rect x="230" y="50" width="140" height="60" rx="10" fill="#f4f4f4" stroke="#8d99a8" stroke-dasharray="4 3"/><text x="300" y="78">Standby</text><text x="300" y="96" font-weight="400" font-size="11">AZ-b · no traffic</text>
+        </g>
+        <path d="M180 80 L228 80" stroke="#2e27ad" stroke-width="2" marker-end="url(#d1)"/><text x="204" y="130" text-anchor="middle" font-size="11.5" fill="#414d5c">synchronous copy</text>
+        <text x="205" y="165" text-anchor="middle" font-size="12" fill="#414d5c">Primary fails → DNS endpoint points to standby</text><text x="205" y="183" text-anchor="middle" font-size="12" fill="#414d5c">automatically (about 1–2 minutes). Same endpoint name.</text>
+        <text x="650" y="20" text-anchor="middle" font-size="13" font-weight="800">Read replicas: for read speed</text>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="470" y="50" width="140" height="60" rx="10" fill="#e8ecff" stroke="#2e27ad" stroke-width="2"/><text x="540" y="78">Primary</text><text x="540" y="96" font-weight="400" font-size="11">read+write</text>
+          <rect x="690" y="30" width="140" height="44" rx="10" fill="#d7f5d9" stroke="#037f0c"/><text x="760" y="57">Replica 1 (read)</text>
+          <rect x="690" y="90" width="140" height="44" rx="10" fill="#d7f5d9" stroke="#037f0c"/><text x="760" y="117">Replica 2 (read)</text>
+        </g>
+        <path d="M610 72 L688 52" stroke="#2e27ad" stroke-width="2" marker-end="url(#d1)"/><path d="M610 88 L688 112" stroke="#2e27ad" stroke-width="2" marker-end="url(#d1)"/>
+        <text x="650" y="165" text-anchor="middle" font-size="12" fill="#414d5c">asynchronous copy · each replica has its own endpoint</text><text x="650" y="183" text-anchor="middle" font-size="12" fill="#414d5c">app sends reports/reads there · can be in another Region</text>
+      </svg>
+    </figure>
+    <table class="kv">
+      <tr><th>Feature</th><th>What to remember</th></tr>
+      <tr><td>Automated backups</td><td>Daily snapshot + transaction logs. Retention 1–35 days. Restore to any second in that window (<b>point-in-time restore</b>) as a <b>new</b> DB instance.</td></tr>
+      <tr><td>Manual snapshots</td><td>Kept until you delete them. Can be copied and shared across Regions/accounts.</td></tr>
+      <tr><td>Multi-AZ DB instance</td><td>One standby, synchronous, not readable. For failover.</td></tr>
+      <tr><td>Multi-AZ DB cluster</td><td>(MySQL/PostgreSQL) one writer + <b>two readable</b> standbys in three AZs, faster failover.</td></tr>
+      <tr><td>Read replicas</td><td>Asynchronous, readable, same or cross-Region. Can be <b>promoted</b> to a standalone DB (used for DR).</td></tr>
+      <tr><td>Storage</td><td>gp3 / io2; <b>storage autoscaling</b> grows the disk when it's nearly full.</td></tr>
+      <tr><td>Security</td><td>In your VPC (private subnets), SGs, KMS encryption at rest (must choose at creation), TLS in transit, IAM database authentication. <b>RDS Proxy</b> pools connections (great with Lambda).</td></tr>
+    </table>
+    <div class="lab" data-lab="rds">
+      <div class="lh"><h4>Practice 1 · MySQL on RDS, used from EC2</h4><span class="badge">≈ 35 min</span><span class="badge deck">From your slides: RDS</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Launch an EC2 <code>db-client</code> (AL2023, t3.micro, default VPC, SSH from My IP). Wait for Running.</div></li>
+        <li><span class="n"></span><div>RDS → <span class="ui">Create database</span> → <b>Standard create</b> → <b>MySQL</b> → Templates: <b>Free tier</b> (or Sandbox/Dev-Test if Free tier isn't shown) → DB instance identifier <code>synnefo-db</code> → Master username <code>admin</code> → <b>Self managed</b> password, type one you'll remember.</div></li>
+        <li><span class="n"></span><div>Instance class: <code>db.t4g.micro</code> or <code>db.t3.micro</code>. Storage 20 GiB, turn off storage autoscaling for the lab.</div></li>
+        <li><span class="n"></span><div>Connectivity: <b>Connect to an EC2 compute resource</b> → choose <code>db-client</code>. (AWS creates two SGs: the DB allows 3306 only from that instance, which is the "add 3306 to SG" step from the slides done safely.) Public access: <b>No</b>.</div></li>
+        <li><span class="n"></span><div>Additional configuration: initial database name <code>shopdeck</code>, backup retention <b>1 day</b>, turn off Enhanced Monitoring → <span class="ui">Create database</span>. Wait 5–10 min for <b>Available</b>. Copy the <b>Endpoint</b>.</div></li>
+        <li><span class="n"></span><div>SSH into <code>db-client</code>:
+<pre>sudo dnf install -y mariadb105             <span class="c"># MySQL-compatible client</span>
+mysql -h &lt;endpoint&gt; -u admin -p shopdeck</pre></div></li>
+        <li><span class="n"></span><div>Run some SQL:
+<pre>CREATE TABLE products (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(50), price DECIMAL(8,2));
+INSERT INTO products (name, price) VALUES ('Keyboard', 1499.00), ('Mouse', 599.00);
+SELECT * FROM products;
+SELECT @@hostname, @@version;
+exit</pre><span class="check">Two rows come back. <code>@@hostname</code> shows an internal AWS name: you're on a managed server you can't SSH into.</span></div></li>
+        <li><span class="n"></span><div>Look around in the console: <span class="ui">Monitoring</span> (CPU, connections), <span class="ui">Maintenance &amp; backups</span> (automated backup window), <span class="ui">Actions → Take snapshot</span>.</div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Select <code>synnefo-db</code> → <span class="ui">Actions → Delete</span> → untick <b>Create final snapshot</b>, tick the acknowledgement → Delete. Delete any manual snapshots. Terminate <code>db-client</code>. Delete the two <code>rds-ec2-*</code> / <code>ec2-rds-*</code> SGs AWS created.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Survive an AZ failure automatically" → <b>Multi-AZ</b>. "Reports are slowing the main DB" → <b>read replica</b>.</li>
+      <li>"DR in another Region with low RPO" → <b>cross-Region read replica</b> (promote on disaster) or Aurora Global Database.</li>
+      <li>"Encrypt an existing unencrypted RDS" → snapshot → copy snapshot with encryption → restore.</li>
+      <li>"Lambda opens too many DB connections" → <b>RDS Proxy</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="aurora" data-topic data-nav="Amazon Aurora" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#4d72f3,#2e27ad)">AUR</div><h2>Amazon Aurora</h2><div class="sub">AWS's own cloud-built relational database, compatible with <b>MySQL</b> and <b>PostgreSQL</b>. Faster and more available than standard RDS engines.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li><b>Storage:</b> data is kept as <b>6 copies across 3 AZs</b> automatically, and the volume grows by itself; you never set the disk size.</li>
+      <li><b>Cluster:</b> one <b>writer</b> + up to <b>15 Aurora Replicas</b> sharing the same storage. Failover to a replica usually takes under a minute.</li>
+      <li><b>Endpoints:</b> <b>cluster (writer)</b> endpoint for writes, <b>reader</b> endpoint load-balances reads across replicas, plus custom endpoints.</li>
+      <li><b>Aurora Serverless v2:</b> capacity (ACUs) scales up and down in seconds with load; can pause to zero in newer versions.</li>
+      <li><b>Global Database:</b> one primary Region + up to several read-only secondary Regions with typically under one second of lag; promote a secondary during a regional disaster.</li>
+      <li><b>Backtrack</b> (MySQL): rewind the database to an earlier time without restoring.</li>
+      <li><b>Aurora DSQL</b> (2025): a serverless, distributed PostgreSQL-compatible database for active-active multi-Region apps.</li>
+    </ul>
+    <div class="alert warn"><b>No separate lab</b>Aurora has no free-tier instance. The RDS lab teaches the same workflow. To see Aurora, choose <b>Aurora (MySQL Compatible)</b> in the create wizard just to read the options, then cancel.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"MySQL/PostgreSQL compatible, highest performance and availability, up to 15 low-lag replicas" → <b>Aurora</b>.</li>
+      <li>"Unpredictable or spiky DB load, pay per use" → <b>Aurora Serverless v2</b>.</li>
+      <li>"Global app, read locally in many Regions, RPO of seconds" → <b>Aurora Global Database</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="dynamodb" data-topic data-nav="Amazon DynamoDB" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#4d72f3,#2e27ad)">DDB</div><h2>Amazon DynamoDB</h2><div class="sub">A fully managed, serverless NoSQL key-value and document database. Single-digit millisecond speed at any scale. No servers, no SQL joins.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🗃️</div><p><b>A giant set of labelled drawers.</b> You always open a drawer by its label (the key). Finding something by label is instant, even with billions of drawers. Searching through every drawer for "all red items" (a scan) is slow and costly, so you design your labels around the questions you'll ask.</p></div>
+    <table class="kv">
+      <tr><th>Word</th><th>Meaning</th></tr>
+      <tr><td>Table / item / attribute</td><td>Like table / row / column, but each item can have different attributes. Max item size 400 KB.</td></tr>
+      <tr><td>Partition key</td><td>Required. Decides where the item is stored. Pick one with many different values (e.g. <code>user_id</code>).</td></tr>
+      <tr><td>Sort key</td><td>Optional. Items with the same partition key are sorted by it (e.g. <code>order_date</code>), so you can query ranges.</td></tr>
+      <tr><td>Query vs Scan</td><td><b>Query</b> = by key, fast and cheap. <b>Scan</b> = reads the whole table, slow and costly.</td></tr>
+      <tr><td>GSI / LSI</td><td>Secondary indexes to query by other attributes.</td></tr>
+      <tr><td>Capacity modes</td><td><b>On-demand</b> (pay per request, no planning, the default) or <b>Provisioned</b> (set read/write units, can auto scale, cheaper for steady load).</td></tr>
+    </table>
+    <div class="tiles">
+      <div class="tile"><b>DAX</b><span>In-memory cache for DynamoDB: microsecond reads.</span></div>
+      <div class="tile"><b>Streams</b><span>Every change as an event, e.g. to trigger Lambda.</span></div>
+      <div class="tile"><b>Global Tables</b><span>Multi-Region, multi-active replication.</span></div>
+      <div class="tile"><b>TTL</b><span>Auto-delete items after a timestamp (sessions, OTPs).</span></div>
+      <div class="tile"><b>PITR</b><span>Point-in-time restore to any second in the last 35 days.</span></div>
+    </div>
+    <div class="lab" data-lab="ddb">
+      <div class="lh"><h4>Practice 2 · A shopping-cart table from the console and CLI</h4><span class="badge">≈ 25 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>DynamoDB → <span class="ui">Create table</span> → name <code>Cart</code>, partition key <code>user_id</code> (String), sort key <code>item_id</code> (String) → default settings (on-demand) → Create.</div></li>
+        <li><span class="n"></span><div><span class="ui">Explore table items → Create item</span>: <code>user_id</code>=<code>u1</code>, <code>item_id</code>=<code>book-01</code>, add attribute <code>qty</code> (Number) = 2. Add another for <code>u1</code> / <code>pen-07</code>, and one for <code>u2</code> / <code>book-01</code>.</div></li>
+        <li><span class="n"></span><div>In CloudShell:
+<pre><span class="c"># add an item with an extra attribute only this item has</span>
+aws dynamodb put-item --table-name Cart \
+  --item '{"user_id":{"S":"u1"},"item_id":{"S":"mug-03"},"qty":{"N":"1"},"gift_wrap":{"BOOL":true}}'
+
+<span class="c"># QUERY: everything in u1's cart (fast, uses the key)</span>
+aws dynamodb query --table-name Cart \
+  --key-condition-expression "user_id = :u" \
+  --expression-attribute-values '{":u":{"S":"u1"}}' --output table
+
+<span class="c"># SCAN: reads the whole table (fine here, avoid on big tables)</span>
+aws dynamodb scan --table-name Cart --select COUNT</pre><span class="check">The query returns 3 items for u1, only one has <code>gift_wrap</code> (schemaless). The scan counts 4 items.</span></div></li>
+        <li><span class="n"></span><div>Table → <span class="ui">Additional settings</span>: look at Time to Live and Point-in-time recovery; <span class="ui">Exports and streams</span>: DynamoDB stream option.</div></li>
+        <li><span class="n"></span><div>Clean up: <span class="ui">Actions → Delete table</span> (untick "create backup").</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Millions of requests/s, key-value, serverless, ms latency" → <b>DynamoDB</b>. "Microseconds" → add <b>DAX</b>.</li>
+      <li>"Unknown traffic for a new app" → <b>on-demand</b> mode. "Steady, predictable, lowest cost" → <b>provisioned + auto scaling</b>.</li>
+      <li>"Run code when an item changes" → <b>DynamoDB Streams + Lambda</b>. "Multi-Region active-active" → <b>Global Tables</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="elasticache" data-topic data-nav="Amazon ElastiCache" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#4d72f3,#2e27ad)">EC</div><h2>Amazon ElastiCache</h2><div class="sub">Managed in-memory data store: Valkey, Redis OSS or Memcached. Keeps hot data in RAM so your app doesn't hit the database every time.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">📝</div><p><b>A sticky note on your desk.</b> Instead of walking to the record room (database) every time someone asks the same question, you write the answer on a sticky note. Next time, you just read the note. It's very fast, but if it's lost (node restart without persistence), you walk to the record room again.</p></div>
+    <table class="cmp">
+      <tr><th></th><th>Valkey / Redis OSS</th><th>Memcached</th></tr>
+      <tr><td><b>Data types</b></td><td>Strings, lists, sets, sorted sets, hashes, streams…</td><td>Simple key → value</td></tr>
+      <tr><td><b>Replication / failover</b></td><td>Yes (Multi-AZ, automatic failover)</td><td>No</td></tr>
+      <tr><td><b>Persistence / backups</b></td><td>Snapshots</td><td>No</td></tr>
+      <tr><td><b>Use</b></td><td>Sessions, leaderboards (sorted sets), pub/sub, rate limiting, caching</td><td>Simple multi-threaded caching</td></tr>
+    </table>
+    <p><b>Valkey</b> is the open-source fork of Redis, supported by AWS and priced lower. <b>ElastiCache Serverless</b> scales automatically without choosing nodes.</p>
+    <h3>Caching patterns</h3>
+    <ul class="clean">
+      <li><b>Lazy loading (cache-aside):</b> read cache → miss → read DB → write to cache. Only requested data is cached; first read is slow.</li>
+      <li><b>Write-through:</b> every DB write also updates the cache. Cache is always fresh, but holds data that may never be read.</li>
+      <li><b>TTL:</b> give keys an expiry so stale data disappears.</li>
+    </ul>
+    <div class="lab" data-lab="cache">
+      <div class="lh"><h4>Practice 3 · A Valkey cache with a leaderboard</h4><span class="badge">≈ 25 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Launch <code>cache-client</code> (AL2023, t3.micro, default VPC). Create SG <code>cache-sg</code>: inbound TCP <b>6379</b> from the SG of <code>cache-client</code>.</div></li>
+        <li><span class="n"></span><div>ElastiCache → <span class="ui">Create cache</span> → Engine <b>Valkey</b> → <b>Design your own cache</b> → <b>Node-based cluster</b> (cluster mode disabled) → name <code>lab-cache</code> → node type <code>cache.t3.micro</code> (or t4g.micro), <b>0 replicas</b>, Multi-AZ off → subnet group: create one in the default VPC → SG <code>cache-sg</code> → Encryption in transit <b>off</b> for this lab → backups off → Create. Wait for <b>Available</b> and copy the <b>Primary endpoint</b>.</div></li>
+        <li><span class="n"></span><div>On <code>cache-client</code>:
+<pre>sudo dnf install -y redis6                  <span class="c"># redis6-cli speaks the same protocol as Valkey</span>
+redis6-cli -h &lt;primary-endpoint&gt; -p 6379
+SET greeting "hello synnefo" EX 60          <span class="c"># expires in 60 s</span>
+GET greeting
+TTL greeting
+ZADD leaderboard 120 anu 95 ravi 140 meera
+ZREVRANGE leaderboard 0 2 WITHSCORES        <span class="c"># top 3</span>
+INCR page:views
+exit</pre><span class="check">The leaderboard comes back sorted (meera, anu, ravi). After 60 s, <code>GET greeting</code> returns <code>(nil)</code>: the TTL expired it.</span></div></li>
+        <li><span class="n"></span><div>Clean up: delete <code>lab-cache</code> (no final backup), the subnet group, <code>cache-sg</code>, and terminate <code>cache-client</code>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Reduce read load and latency on RDS for repeated queries" → <b>ElastiCache</b>. "For DynamoDB" → <b>DAX</b>.</li>
+      <li>"Store user sessions so any web server can serve any user" → <b>ElastiCache</b> (or DynamoDB).</li>
+      <li>"Real-time leaderboard" → Redis/Valkey <b>sorted sets</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="keyspaces" data-topic data-nav="Amazon Keyspaces" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#4d72f3,#2e27ad)">KS</div><h2>Amazon Keyspaces (for Apache Cassandra)</h2><div class="sub">A serverless, Cassandra-compatible wide-column database. Use your existing Cassandra code (CQL) without running Cassandra clusters.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li>Data stored 3 times across AZs. On-demand or provisioned capacity. Encryption by default. PITR available.</li>
+      <li>Fits time-series, IoT, messaging, and any app <b>already using Cassandra</b>.</li>
+    </ul>
+    <div class="lab" data-lab="ks">
+      <div class="lh"><h4>Quick try-out · CQL in the browser</h4><span class="badge">≈ 15 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Amazon Keyspaces → <span class="ui">CQL editor</span> (no installation needed). Run:
+<pre>CREATE KEYSPACE synnefo WITH replication = {'class': 'SingleRegionStrategy'};</pre>Wait until the keyspace shows <b>Active</b> in <span class="ui">Keyspaces</span>.</div></li>
+        <li><span class="n"></span><div>Then:
+<pre>CREATE TABLE synnefo.sensor_data (
+  device_id text, reading_time timestamp, temperature double,
+  PRIMARY KEY (device_id, reading_time)
+) WITH CLUSTERING ORDER BY (reading_time DESC);</pre>Wait until the table is <b>Active</b>.</div></li>
+        <li><span class="n"></span><div>
+<pre>INSERT INTO synnefo.sensor_data (device_id, reading_time, temperature) VALUES ('kochi-01', toTimestamp(now()), 31.5);
+INSERT INTO synnefo.sensor_data (device_id, reading_time, temperature) VALUES ('kochi-01', toTimestamp(now()), 32.1);
+SELECT * FROM synnefo.sensor_data WHERE device_id = 'kochi-01';</pre><span class="check">Both readings, newest first (clustering order).</span></div></li>
+        <li><span class="n"></span><div>Clean up: <code>DROP KEYSPACE synnefo;</code></div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Move an on-prem Cassandra app to a managed service with minimal code change" → <b>Keyspaces</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="opensearch" data-topic data-nav="Amazon OpenSearch" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#4d72f3,#2e27ad)">OS</div><h2>Amazon OpenSearch Service</h2><div class="sub">Managed OpenSearch (the open-source fork of Elasticsearch) for full-text search, log analytics and dashboards (OpenSearch Dashboards, like Kibana).</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li><b>Domain</b> = an OpenSearch cluster you size (data nodes, dedicated master nodes, storage tiers UltraWarm / cold). Or use <b>OpenSearch Serverless</b> collections.</li>
+      <li>Typical feeds: logs from CloudWatch Logs or Amazon Data Firehose; search indexes from DynamoDB (zero-ETL integration) or your app.</li>
+      <li>Also used as a <b>vector database</b> for AI search.</li>
+      <li>Companies used to build this themselves with the open-source <b>ELK stack</b> (Elasticsearch, Logstash, Kibana). OpenSearch Service gives the same idea as a managed service.</li>
+    </ul>
+    <div class="alert warn"><b>No hands-on practice</b>Even a small domain runs every hour and takes ~15 minutes to create. Recognise it for the exam: "full-text search", "search box", "log analytics with dashboards".</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Search product descriptions by keywords, fuzzy match" → <b>OpenSearch</b>, not DynamoDB/RDS.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="redshift" data-topic data-nav="Amazon Redshift" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#4d72f3,#2e27ad)">RS</div><h2>Amazon Redshift</h2><div class="sub">A data warehouse for analytics (OLAP): SQL over terabytes to petabytes, using columnar storage and many nodes working in parallel.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th></th><th>OLTP (RDS / Aurora)</th><th>OLAP (Redshift)</th></tr>
+      <tr><td><b>Work</b></td><td>Many small reads/writes (place an order)</td><td>Few huge queries (sales by month for 5 years)</td></tr>
+      <tr><td><b>Storage</b></td><td>Row-based</td><td>Column-based, compressed</td></tr>
+    </table>
+    <ul class="clean">
+      <li><b>Provisioned clusters</b> (RA3 nodes) or <b>Redshift Serverless</b> (pay per use; new users often get a free trial credit).</li>
+      <li><b>Redshift Spectrum:</b> query files directly in S3 without loading them.</li>
+      <li><b>Zero-ETL integrations:</b> Aurora, RDS and DynamoDB data appear in Redshift automatically for analytics.</li>
+      <li>Results are usually shown in Amazon Quick Suite (QuickSight) or other BI tools.</li>
+    </ul>
+    <div class="alert warn"><b>No hands-on practice</b>Clusters are costly. If you try Redshift Serverless with a trial credit, set the base capacity to the minimum and delete the workgroup and namespace the same day.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Complex analytic SQL on large historical data, BI reports" → <b>Redshift</b>. "Ad-hoc SQL on files in S3, no servers" → <b>Athena</b> (in the Analytics notes).</li></ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="storage.html"><small>← Previous group</small><b>Storage</b></a><a class="nx" href="analytics-ml.html"><small>Next group →</small><b>Machine Learning &amp; Analytics</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 6: Database</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

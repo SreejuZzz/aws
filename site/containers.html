@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Containers · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="containers">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html" class="cur"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 11 of 13</b> › Containers</div>
+<section class="hero">
+  <h1>Containers</h1>
+  <p>Run Docker containers on AWS: registry, orchestration and Kubernetes.</p>
+  <div class="meta"><span>4 syllabus topics</span><span>2 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="ctr-basics" data-topic data-nav="Containers on AWS: the map">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#ed7100,#c8511b)">🐳</div><h2>Containers on AWS: the map</h2><div class="sub">New to containers? Start here. Then see where each piece lives in AWS.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🍱</div><p><b>A container is a tiffin box for an app.</b> The box holds the food <i>and</i> everything needed to eat it: the app, its libraries, settings and the right language version. It works the same on a laptop, a test server or AWS. No more "it works on my machine".</p></div>
+    <h3>Five words to learn first</h3>
+    <table class="kv">
+      <tr><th>Word</th><th>Simple meaning</th></tr>
+      <tr><td>Docker</td><td>The most common tool to build and run containers.</td></tr>
+      <tr><td>Dockerfile</td><td>A small text recipe: "start from this base, copy my files, run this command".</td></tr>
+      <tr><td>Image</td><td>The packed result of the recipe, read-only. Like a sealed tiffin ready to deliver.</td></tr>
+      <tr><td>Container</td><td>A <b>running</b> copy of an image. One image can start many identical containers.</td></tr>
+      <tr><td>Registry</td><td>A store for images (Docker Hub, Amazon ECR). You <code>push</code> images to it and servers <code>pull</code> from it.</td></tr>
+    </table>
+    <table class="cmp">
+      <tr><th></th><th>Virtual machine (EC2)</th><th>Container</th></tr>
+      <tr><td><b>Contains</b></td><td>A full operating system + app</td><td>Only the app and its libraries; shares the host's OS kernel</td></tr>
+      <tr><td><b>Starts in</b></td><td>Tens of seconds to minutes</td><td>About a second</td></tr>
+      <tr><td><b>Size</b></td><td>Gigabytes</td><td>Often tens of megabytes</td></tr>
+    </table>
+    <p>When you have <b>many</b> containers on many servers, you need an <b>orchestrator</b>: software that decides which server runs each container, restarts crashed ones, spreads them across AZs, scales them and rolls out new versions. <b>Kubernetes</b> is the most popular open-source orchestrator; <b>Amazon ECS</b> is AWS's own simpler one.</p>
+    <figure>
+      <svg viewBox="0 0 860 210" role="img" aria-label="Container services layers">
+        <g font-size="12.5" font-weight="700">
+          <rect x="10" y="10" width="840" height="44" rx="10" fill="#fff4e5" stroke="#ec7211"/><text x="24" y="37">IMAGE REGISTRY</text><text x="300" y="37" font-weight="400">Amazon ECR: store and scan your Docker images</text>
+          <rect x="10" y="66" width="840" height="64" rx="10" fill="#fff" stroke="#d1d5db"/><text x="24" y="92">ORCHESTRATOR</text>
+          <rect x="300" y="76" width="250" height="44" rx="8" fill="#ffe8cc"/><text x="425" y="103" text-anchor="middle">Amazon ECS (AWS's own, simpler)</text>
+          <rect x="580" y="76" width="250" height="44" rx="8" fill="#ffe8cc"/><text x="705" y="103" text-anchor="middle">Amazon EKS (managed Kubernetes)</text>
+          <rect x="10" y="142" width="840" height="58" rx="10" fill="#fff" stroke="#d1d5db"/><text x="24" y="176">WHERE IT RUNS</text>
+          <rect x="230" y="150" width="190" height="40" rx="8" fill="#f4f4f4"/><text x="325" y="175" text-anchor="middle">EC2 (you manage)</text>
+          <rect x="430" y="150" width="190" height="40" rx="8" fill="#f4f4f4"/><text x="525" y="175" text-anchor="middle">Fargate (serverless)</text>
+          <rect x="630" y="150" width="210" height="40" rx="8" fill="#f4f4f4"/><text x="735" y="175" text-anchor="middle">Your servers (ECS/EKS Anywhere)</text>
+        </g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="card" id="ecr" data-topic data-nav="Amazon ECR" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#ed7100,#c8511b)">ECR</div><h2>Amazon Elastic Container Registry (ECR)</h2><div class="sub">A private Docker/OCI image registry in your account, like a private Docker Hub, secured with IAM.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li><b>Repository</b> per image (e.g. <code>shopdeck-web</code>), with tags like <code>v1</code>, <code>latest</code>. Tags can be made <b>immutable</b>.</li>
+      <li><b>Image scanning</b> for vulnerabilities (basic, or enhanced with Amazon Inspector).</li>
+      <li><b>Lifecycle policies</b> delete old images automatically (e.g. keep only the last 10).</li>
+      <li><b>Replication</b> to other Regions/accounts. <b>Pull-through cache</b> for Docker Hub and other public registries. <b>ECR Public</b> for public images.</li>
+      <li>Login uses a temporary token: <code>aws ecr get-login-password | docker login …</code>.</li>
+    </ul>
+    <div class="lab" data-lab="ecr">
+      <div class="lh"><h4>Practice 1 · Build an image and push it to ECR</h4><span class="badge">≈ 25 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>IAM → create role <code>ec2-ecr-push</code> (AWS service → EC2) with policy <code>AmazonEC2ContainerRegistryPowerUser</code>. Launch <code>docker-build</code> (AL2023, t3.micro, SSH from My IP) with this role (Advanced details → IAM instance profile).</div></li>
+        <li><span class="n"></span><div>ECR → <span class="ui">Private registry → Repositories → Create repository</span> → name <code>shopdeck-web</code> → Create. Copy its <b>URI</b> (<code>&lt;account&gt;.dkr.ecr.ap-south-1.amazonaws.com/shopdeck-web</code>).</div></li>
+        <li><span class="n"></span><div>On <code>docker-build</code>:
+<pre>sudo dnf install -y docker
+sudo systemctl enable --now docker
+mkdir shop &amp;&amp; cd shop
+echo '&lt;h1&gt;Shopdeck running on Amazon ECS&lt;/h1&gt;' &gt; index.html
+cat &gt; Dockerfile &lt;&lt;'EOF'
+FROM public.ecr.aws/docker/library/nginx:stable-alpine
+COPY index.html /usr/share/nginx/html/index.html
+EXPOSE 80
+EOF
+sudo docker build -t shopdeck-web:v1 .</pre></div></li>
+        <li><span class="n"></span><div>Log in, tag, push (replace the account ID):
+<pre>REPO=&lt;account&gt;.dkr.ecr.ap-south-1.amazonaws.com/shopdeck-web
+aws ecr get-login-password --region ap-south-1 | sudo docker login --username AWS --password-stdin ${REPO%/*}
+sudo docker tag shopdeck-web:v1 $REPO:v1
+sudo docker push $REPO:v1</pre><span class="check">"Login Succeeded", then the layers push. In the console the repository shows tag <code>v1</code> with its size and digest.</span></div></li>
+        <li><span class="n"></span><div>Keep the repository and image for Practice 2. Terminate <code>docker-build</code> now (the image is safely in ECR).</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="ecs" data-topic data-nav="Amazon ECS" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#ed7100,#c8511b)">ECS</div><h2>Amazon Elastic Container Service (ECS)</h2><div class="sub">AWS's fully managed container orchestrator. Simpler than Kubernetes, deeply integrated with ALB, IAM, CloudWatch and Auto Scaling. The control plane is free.</div></header>
+  <div class="body">
+    <h3>The four words (from your slides)</h3>
+    <table class="kv">
+      <tr><th>Word</th><th>Meaning</th><th>Kubernetes word (for EKS)</th></tr>
+      <tr><td>Cluster</td><td>A logical group where tasks run.</td><td>A K8s cluster</td></tr>
+      <tr><td>Task definition</td><td>JSON blueprint: image, CPU, memory, ports, env vars, IAM roles, logging. Versioned (revisions).</td><td>Pod spec</td></tr>
+      <tr><td>Task</td><td>A running copy of a task definition (one or more containers).</td><td>A Pod</td></tr>
+      <tr><td>Service</td><td>Keeps N tasks running, replaces failed ones, registers them with a load balancer, does rolling or blue/green updates.</td><td>A Deployment + Service</td></tr>
+    </table>
+    <h3>Two IAM roles students mix up</h3>
+    <ul class="clean">
+      <li><b>Task execution role:</b> used by <b>ECS itself</b> to pull the image from ECR and write logs to CloudWatch.</li>
+      <li><b>Task role:</b> used by <b>your app</b> inside the container to call AWS (e.g. read S3).</li>
+    </ul>
+    <h3>Where tasks run (launch types / capacity)</h3>
+    <table class="cmp">
+      <tr><th></th><th>EC2 launch type</th><th>Fargate</th><th>ECS Managed Instances</th></tr>
+      <tr><td><b>Servers</b></td><td>Your EC2 instances with the ECS agent; you patch and scale them</td><td>None visible; AWS runs each task in its own micro-VM</td><td>EC2 instances that AWS provisions, patches and scales for you</td></tr>
+      <tr><td><b>Pay for</b></td><td>EC2 instances (even if half-empty)</td><td>vCPU + memory per second per task</td><td>EC2 instances + a management fee</td></tr>
+      <tr><td><b>Choose when</b></td><td>Need GPUs/special instances, full control, steady big load</td><td>Simplest, spiky or small workloads</td><td>Want EC2 choice without managing it</td></tr>
+    </table>
+    <figure>
+      <svg viewBox="0 0 860 170" role="img" aria-label="ECS deployment flow">
+        <defs><marker id="c1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#c8511b"/></marker></defs>
+        <g font-size="12" font-weight="700" text-anchor="middle">
+          <rect x="10" y="55" width="130" height="56" rx="10" fill="#f4f4f4"/><text x="75" y="80">Dockerfile</text><text x="75" y="98" font-weight="400" font-size="11">docker build</text>
+          <rect x="180" y="55" width="130" height="56" rx="10" fill="#fff4e5" stroke="#ec7211"/><text x="245" y="80">ECR</text><text x="245" y="98" font-weight="400" font-size="11">docker push</text>
+          <rect x="350" y="55" width="150" height="56" rx="10" fill="#fff" stroke="#d1d5db"/><text x="425" y="80">Task definition</text><text x="425" y="98" font-weight="400" font-size="11">image + CPU/mem + port</text>
+          <rect x="540" y="55" width="130" height="56" rx="10" fill="#fff" stroke="#d1d5db"/><text x="605" y="80">Service</text><text x="605" y="98" font-weight="400" font-size="11">desired = 2</text>
+          <rect x="710" y="20" width="140" height="40" rx="8" fill="#d7f5d9" stroke="#037f0c"/><text x="780" y="45">Task (Fargate)</text>
+          <rect x="710" y="106" width="140" height="40" rx="8" fill="#d7f5d9" stroke="#037f0c"/><text x="780" y="131">Task (Fargate)</text>
+        </g>
+        <g stroke="#c8511b" stroke-width="1.6" fill="none" marker-end="url(#c1)"><path d="M140 83 L178 83"/><path d="M310 83 L348 83"/><path d="M500 83 L538 83"/><path d="M670 75 L708 42"/><path d="M670 91 L708 124"/></g>
+      </svg>
+      <figcaption>The deployment process from your slides (slide 170).</figcaption>
+    </figure>
+    <div class="lab" data-lab="ecs">
+      <div class="lh"><h4>Practice 2 · Run your ECR image on Fargate as a service</h4><span class="badge">≈ 30 min</span><span class="badge deck">From your slides: ECS</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li class="sec">Task definition</li>
+        <li><span class="n"></span><div>ECS → <span class="ui">Task definitions → Create new task definition</span>. Family <code>shopdeck-task</code>. Launch type <b>AWS Fargate</b>. OS/Architecture <b>Linux/X86_64</b>. CPU <b>.25 vCPU</b>, Memory <b>.5 GB</b>. Task execution role: <b>Create new role</b>.</div></li>
+        <li><span class="n"></span><div>Container: name <code>web</code>, Image URI = your ECR URI with <code>:v1</code>, Essential yes. Port mapping: container port <b>80</b>, TCP, port name <code>web-80-tcp</code>, app protocol HTTP (the slides' point: the container port must match what the app listens on). Log collection to CloudWatch: on → <span class="ui">Create</span>.</div></li>
+        <li class="sec">Cluster</li>
+        <li><span class="n"></span><div><span class="ui">Clusters → Create cluster</span> → name <code>synnefo-cluster</code> → Infrastructure: <b>AWS Fargate (serverless)</b> only → Create.</div></li>
+        <li class="sec">Service</li>
+        <li><span class="n"></span><div>Open the cluster → <span class="ui">Services → Create</span>. Compute options: <b>Launch type</b> → FARGATE. Task definition family <code>shopdeck-task</code>, latest revision. Service name <code>shopdeck-svc</code>, Desired tasks <b>2</b>.</div></li>
+        <li><span class="n"></span><div>Networking: default VPC, keep subnets. Security group: <b>Create a new security group</b> with inbound HTTP 80 from Anywhere. <b>Public IP: Turned on</b> (so Fargate can pull from ECR and you can test without a load balancer). Load balancing: none for this lab → <span class="ui">Create</span>.</div></li>
+        <li><span class="n"></span><div>Wait until the service shows <b>2/2 tasks running</b>. Open <span class="ui">Tasks</span> → click a task → copy its <b>Public IP</b> → open <code>http://&lt;public-ip&gt;</code>.<span class="check">"Shopdeck running on Amazon ECS". No server was launched by you.</span></div></li>
+        <li><span class="n"></span><div>Self-healing: select one task → <span class="ui">Stop</span>.<span class="check">Within a minute the service starts a replacement to get back to 2 (the "restart failed containers" job from your slides).</span></div></li>
+        <li><span class="n"></span><div>Logs: in the task, <span class="ui">Logs</span> tab shows nginx access lines from your browser visits (CloudWatch log group <code>/ecs/shopdeck-task</code>).</div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Service → <span class="ui">Delete service</span> (force delete; it stops the tasks). Delete the cluster. Task definitions → select all revisions → <span class="ui">Deregister</span>, then Delete. ECR → delete repository <code>shopdeck-web</code>. Delete log group <code>/ecs/shopdeck-task</code> and the SG. Delete role <code>ec2-ecr-push</code>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Run containers without managing servers" → <b>ECS on Fargate</b> (or EKS on Fargate).</li>
+      <li>"Container must read DynamoDB" → <b>task role</b>. "ECS can't pull image / write logs" → check the <b>task execution role</b>.</li>
+      <li>"Different paths to different containers" → ECS service + <b>ALB</b> path rules. "Scale tasks on CPU" → <b>Service Auto Scaling</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="ecs-anywhere" data-topic data-nav="Amazon ECS Anywhere" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#ed7100,#c8511b)">ANY</div><h2>Amazon ECS Anywhere</h2><div class="sub">Use the ECS control plane in AWS to run tasks on <b>your own</b> servers or VMs (on-premises or another cloud).</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li>You install the <b>SSM agent + ECS agent + Docker</b> on your server with a registration script. It joins your cluster as an <b>EXTERNAL</b> instance.</li>
+      <li>Tasks are launched with launch type <b>EXTERNAL</b>. Same task definitions, same console and API.</li>
+      <li>Used when data must stay on-premises (latency, regulation) but you want one way to manage containers. Priced per managed instance per hour.</li>
+      <li>Kubernetes equivalent: <b>EKS Anywhere</b> / <b>EKS Hybrid Nodes</b>.</li>
+    </ul>
+    <div class="alert warn"><b>No hands-on practice in class</b>It needs a server outside AWS. Advanced students can try with a Linux VM on their laptop: ECS console → cluster → <span class="ui">Infrastructure → Register external instances</span> gives the exact command.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Run containers on-premises managed from the same ECS control plane as in AWS" → <b>ECS Anywhere</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="eks" data-topic data-nav="Amazon EKS" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#ed7100,#c8511b)">EKS</div><h2>Amazon Elastic Kubernetes Service (EKS)</h2><div class="sub">Managed Kubernetes. AWS runs the Kubernetes "brain" (control plane) across 3 AZs for you; your team uses the standard Kubernetes tools.</div></header>
+  <div class="body">
+    <p><b>Kubernetes in one minute:</b> a <b>cluster</b> has a <b>control plane</b> (the brain that stores the desired state and makes decisions) and <b>worker nodes</b> (servers that run containers). Containers run inside <b>pods</b>. A <b>Deployment</b> keeps N pods running, and a <b>Service</b> gives them one stable address. You talk to the cluster with the <code>kubectl</code> command and YAML files.</p>
+    <table class="kv">
+      <tr><th>Item</th><th>What to remember</th></tr>
+      <tr><td>Control plane</td><td>Managed by AWS, highly available. Charged per cluster per hour (extended-support Kubernetes versions cost more).</td></tr>
+      <tr><td>Where pods run</td><td><b>Managed node groups</b> (EC2 in an ASG that AWS updates), <b>self-managed nodes</b>, <b>Fargate</b> (one pod per micro-VM), <b>Karpenter</b> (fast, cost-aware node provisioning), or <b>EKS Auto Mode</b> (AWS manages nodes, networking, storage and load balancing add-ons for you).</td></tr>
+      <tr><td>Networking</td><td>Amazon VPC CNI gives each pod a real VPC IP. Ingress via the AWS Load Balancer Controller (ALB/NLB).</td></tr>
+      <tr><td>Permissions</td><td><b>EKS Pod Identity</b> (or IRSA) gives a pod its own IAM role. Cluster access via <b>access entries</b>.</td></tr>
+      <tr><td>Monitoring</td><td>CloudWatch Container Insights, Managed Prometheus + Managed Grafana.</td></tr>
+    </table>
+    <h3>ECS or EKS?</h3>
+    <table class="cmp">
+      <tr><th>Choose ECS when…</th><th>Choose EKS when…</th></tr>
+      <tr><td>You want the simplest AWS-native option, small team, no Kubernetes skills needed, no control-plane fee.</td><td>The company already uses Kubernetes, needs its large ecosystem of open-source tools, or wants to run the same way on other clouds/on-prem.</td></tr>
+    </table>
+    <div class="alert warn"><b>No hands-on practice in class</b>The cluster fee runs every hour and node groups add EC2 cost, and SAA-C03 tests <b>when to choose</b> EKS, not how to operate Kubernetes. If you want to see it, use <code>eksctl create cluster --name lab --region ap-south-1 --nodes 2 --node-type t3.small</code>, and run <code>eksctl delete cluster --name lab --region ap-south-1</code> the same day.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Migrate existing Kubernetes workloads with minimal changes" → <b>EKS</b>. "Pods without managing nodes" → <b>EKS on Fargate</b> or <b>EKS Auto Mode</b>.</li>
+      <li>"Pod needs S3 access with least privilege" → <b>EKS Pod Identity / IRSA</b>, not the node's role.</li>
+    </ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="serverless.html"><small>← Previous group</small><b>Serverless</b></a><a class="nx" href="integration.html"><small>Next group →</small><b>Application Integration</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 11: Containers</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

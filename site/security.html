@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security, Identity &amp; Compliance · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="security">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html" class="cur"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 4 of 13</b> › Security, Identity &amp; Compliance</div>
+<section class="hero">
+  <h1>Security, Identity &amp; Compliance</h1>
+  <p>Who can do what in your account, how actions are recorded, and how data is protected.</p>
+  <div class="meta"><span>7 syllabus topics</span><span>7 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="iam" data-topic data-nav="AWS IAM" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">IAM</div><h2>AWS Identity and Access Management (IAM)</h2><div class="sub">Decides <b>who</b> can sign in (authentication) and <b>what</b> they're allowed to do (authorization) in your AWS account. Global and free.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🏨</div><p><b>A hotel key-card system.</b> Each guest (user) gets a card. The card only opens the doors written on it (policy). Staff get group cards (groups). A cleaner gets a temporary card for a few hours (role). The hotel owner has the master key (root user), which stays locked in the safe.</p></div>
+    <h3>The building blocks</h3>
+    <table class="kv">
+      <tr><th>Item</th><th>Meaning</th><th>Points students ask about</th></tr>
+      <tr><td>Root user</td><td>The email you signed up with. Can do <b>everything</b>, including closing the account.</td><td>Turn on MFA, create no access keys, and use it only for the few tasks that need it.</td></tr>
+      <tr><td>IAM user</td><td>A person or app with long-term credentials (password and/or access keys).</td><td>For people, AWS now recommends <b>IAM Identity Center</b> instead. IAM users are still common in labs and for old tools.</td></tr>
+      <tr><td>IAM group</td><td>A collection of users. Attach the policy once to the group.</td><td>A group can't be put inside another group, and you can't sign in "as" a group.</td></tr>
+      <tr><td>IAM role</td><td>An identity with permissions but <b>no password or keys</b>. Someone or something "assumes" it and gets <b>temporary</b> credentials.</td><td>Used by EC2 (instance profile), Lambda, other accounts, and SSO users.</td></tr>
+      <tr><td>Policy</td><td>A JSON document listing what is Allowed or Denied.</td><td>AWS managed, customer managed, or inline. Attached to users, groups, roles, or resources (bucket policy).</td></tr>
+    </table>
+    <h3>Reading a policy</h3>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",                         <span class="c">// Allow or Deny</span>
+      "Action": ["s3:GetObject", "s3:ListBucket"], <span class="c">// what API calls</span>
+      "Resource": [
+        "arn:aws:s3:::synnefo-notes",            <span class="c">// the bucket (for ListBucket)</span>
+        "arn:aws:s3:::synnefo-notes/*"           <span class="c">// objects inside (for GetObject)</span>
+      ],
+      "Condition": { "IpAddress": { "aws:SourceIp": "203.0.113.0/24" } }  <span class="c">// optional</span>
+    }
+  ]
+}</pre>
+    <div class="alert info"><b>Comments are for you only</b>JSON policies don't allow <code>//</code> comments. Remove them before pasting into AWS.</div>
+    <h3>How AWS decides: allow or deny?</h3>
+    <figure>
+      <svg viewBox="0 0 860 150" role="img" aria-label="Policy evaluation order">
+        <defs><marker id="s1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#414d5c"/></marker></defs>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="10" y="40" width="180" height="60" rx="10" fill="#e9ebed"/><text x="100" y="66">Start: everything</text><text x="100" y="84">is denied</text>
+          <rect x="250" y="40" width="180" height="60" rx="10" fill="#ffe2e2" stroke="#d91515"/><text x="340" y="66" fill="#d91515">Any explicit Deny?</text><text x="340" y="84" font-weight="400" font-size="11">yes → DENIED (final)</text>
+          <rect x="490" y="40" width="180" height="60" rx="10" fill="#d7f5d9" stroke="#037f0c"/><text x="580" y="66" fill="#037f0c">Any Allow?</text><text x="580" y="84" font-weight="400" font-size="11">yes → ALLOWED</text>
+          <rect x="730" y="40" width="120" height="60" rx="10" fill="#e9ebed"/><text x="790" y="66">No Allow</text><text x="790" y="84" font-weight="400" font-size="11">→ DENIED</text>
+        </g>
+        <g stroke="#414d5c" stroke-width="1.6" marker-end="url(#s1)"><path d="M190 70 L248 70"/><path d="M430 70 L488 70"/><path d="M670 70 L728 70"/></g>
+        <text x="430" y="135" text-anchor="middle" font-size="12.5" fill="#414d5c">Explicit Deny always wins. If nothing allows the action, it's denied by default.</text>
+      </svg>
+    </figure>
+    <h3>Best practices</h3>
+    <ul class="clean">
+      <li><b>Least privilege:</b> give only the permissions needed, nothing more.</li>
+      <li><b>MFA</b> on root and on every human user.</li>
+      <li><b>Roles, not access keys</b>, for anything running inside AWS (EC2, Lambda, ECS).</li>
+      <li>Rotate or remove unused access keys. Check them with the <b>IAM credential report</b> and <b>last accessed</b> data.</li>
+      <li>Use <b>IAM Access Analyzer</b> to find resources shared outside your account.</li>
+    </ul>
+
+    <div class="lab" data-lab="iam">
+      <div class="lh"><h4>Practice 1 · Users, groups, a custom policy and a role</h4><span class="badge">≈ 35 min</span><span class="badge">Free</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> create a read-only admin group, a user with MFA, a least-privilege policy for one bucket, and test it in a private browser window.</div>
+      <ol class="steps">
+        <li class="sec">Group and user</li>
+        <li><span class="n"></span><div>IAM → <span class="ui">User groups → Create group</span> → name <code>readonly-staff</code> → attach <code>ReadOnlyAccess</code> → Create.</div></li>
+        <li><span class="n"></span><div><span class="ui">Users → Create user</span> → name <code>student1</code> → tick <b>Provide user access to the AWS Management Console</b> → <b>I want to create an IAM user</b> → custom password → untick "must create a new password" (lab only) → Next → <b>Add user to group</b> <code>readonly-staff</code> → Create. Copy the <b>console sign-in URL</b>.</div></li>
+        <li><span class="n"></span><div>Open a <b>private/incognito</b> window, use the sign-in URL, log in as <code>student1</code>. Open EC2 and try <span class="ui">Launch instance</span> → Launch.<span class="check">You can see everything but the launch fails with "not authorized". ReadOnlyAccess works.</span></div></li>
+        <li><span class="n"></span><div>Still as <code>student1</code>: top-right menu → <span class="ui">Security credentials</span> → <span class="ui">Assign MFA device</span> → Authenticator app → scan the QR code with Google/Microsoft Authenticator → enter two codes.<span class="check">Sign out and in again: AWS asks for the MFA code.</span></div></li>
+        <li class="sec">Least-privilege policy</li>
+        <li><span class="n"></span><div>As your admin: create bucket <code>synnefo-iam-&lt;yourname&gt;</code>, upload one file. IAM → <span class="ui">Policies → Create policy → JSON</span>, paste the policy from above with your bucket name and without the comments and the Condition block → name <code>read-one-bucket</code>.</div></li>
+        <li><span class="n"></span><div>Remove <code>student1</code> from <code>readonly-staff</code> and attach <code>read-one-bucket</code> directly to the user. Sign in as <code>student1</code>, go to S3.<span class="check">The bucket list page shows an error (no <code>s3:ListAllMyBuckets</code>), but opening <code>https://s3.console.aws.amazon.com/s3/buckets/&lt;your-bucket&gt;</code> works and you can download the file. That is least privilege: exactly one bucket.</span></div></li>
+        <li><span class="n"></span><div>Explicit deny test: add an inline policy to <code>student1</code> with <code>"Effect": "Deny", "Action": "s3:GetObject", "Resource": "*"</code>.<span class="check">The download now fails, even though <code>read-one-bucket</code> allows it. Explicit Deny wins.</span></div></li>
+        <li class="sec">Role</li>
+        <li><span class="n"></span><div>Look at the role <code>ec2-s3-read</code> from the Networking notes (or create it: Roles → Create role → AWS service → EC2 → <code>AmazonS3ReadOnlyAccess</code>). Open its <span class="ui">Trust relationships</span> tab.<span class="check">The trust policy says <code>"Service": "ec2.amazonaws.com"</code> may <code>sts:AssumeRole</code>. Trust policy = <b>who</b> can wear the role. Permission policy = <b>what</b> the role can do.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Delete user <code>student1</code> (also removes its MFA device), policy <code>read-one-bucket</code>, group <code>readonly-staff</code>. Empty and delete the bucket.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"App on EC2 needs DynamoDB access, most secure" → <b>IAM role</b> attached to the instance. Never access keys in code.</li>
+      <li>"Users in account A need to manage resources in account B" → role in B that trusts A + <code>sts:AssumeRole</code>.</li>
+      <li>"Set the maximum permissions a user/role can ever get" → <b>permissions boundary</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="sso" data-topic data-nav="IAM Identity Center" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">SSO</div><h2>AWS IAM Identity Center (successor to AWS Single Sign-On)</h2><div class="sub">One login for your people across many AWS accounts and business apps. The AWS-recommended way to give humans access.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🪪</div><p><b>One company ID card for every building.</b> Instead of a separate key for each office (an IAM user in each account), staff log in once at the <b>AWS access portal</b> and see the accounts and roles they're allowed into.</p></div>
+    <table class="kv">
+      <tr><th>Word</th><th>Meaning</th></tr>
+      <tr><td>Identity source</td><td>Where users live: the built-in Identity Center directory, <b>Active Directory</b>, or an external IdP like Microsoft Entra ID, Okta or Google Workspace (SAML 2.0 + SCIM).</td></tr>
+      <tr><td>Permission set</td><td>A template of permissions (e.g. ReadOnlyAccess). When assigned, Identity Center creates a matching IAM role in each target account.</td></tr>
+      <tr><td>Assignment</td><td>"Group <b>Developers</b> gets permission set <b>PowerUser</b> in account <b>dev</b>".</td></tr>
+      <tr><td>AWS access portal</td><td>The web page (<code>https://&lt;id&gt;.awsapps.com/start</code>) where users sign in and pick an account and role. Gives <b>temporary</b> credentials, also for the CLI (<code>aws configure sso</code>).</td></tr>
+    </table>
+    <div class="lab" data-lab="sso">
+      <div class="lh"><h4>Practice 2 · Single sign-on into your account</h4><span class="badge">≈ 25 min</span><span class="badge">Free</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> enable Identity Center, create a user and a permission set, and sign in through the access portal.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Make sure the Region at the top is <b>Mumbai</b>. Open <b>IAM Identity Center</b> → <span class="ui">Enable</span> → choose <b>Enable with AWS Organizations</b> (recommended; it creates an organization with your account as the management account if you don't have one).</div></li>
+        <li><span class="n"></span><div><span class="ui">Users → Add user</span> → username <code>dev1</code>, your second email address (or <code>you+dev1@gmail.com</code>), first/last name → Next → Add user.<span class="check">An invitation email arrives. Accept it and set a password.</span></div></li>
+        <li><span class="n"></span><div><span class="ui">Permission sets → Create permission set</span> → Predefined → <b>ViewOnlyAccess</b> → session duration 1 hour → Create.</div></li>
+        <li><span class="n"></span><div><span class="ui">AWS accounts</span> → tick your account → <span class="ui">Assign users or groups</span> → Users → <code>dev1</code> → Next → <b>ViewOnlyAccess</b> → Submit.</div></li>
+        <li><span class="n"></span><div>From <span class="ui">Dashboard / Settings</span>, copy the <b>AWS access portal URL</b>. Open it in a private window and log in as <code>dev1</code>.<span class="check">You see your account with the role <b>ViewOnlyAccess</b>. Click it to enter the console as that role. In IAM → Roles (as admin) you'll find a role named <code>AWSReservedSSO_ViewOnlyAccess_…</code> that Identity Center created.</span></div></li>
+        <li><span class="n"></span><div>Optional, CLI: on your laptop run <code>aws configure sso</code>, give the portal URL and Region <code>ap-south-1</code>, log in in the browser, then run <code>aws sts get-caller-identity --profile &lt;profile-name&gt;</code>.<span class="check">The ARN shows the SSO role with temporary credentials, and no access keys are stored.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Remove the assignment, delete user <code>dev1</code> and the permission set. Identity Center itself is free and can stay enabled.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Workforce users sign in once with their corporate (Entra ID/Okta) credentials to many AWS accounts" → <b>IAM Identity Center</b>.</li>
+      <li>"Users of a <b>mobile/web app</b> sign in" → <b>Amazon Cognito</b>, not Identity Center.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="orgs" data-topic data-nav="AWS Organizations" data-tag="extra">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">ORG</div><h2>AWS Organizations</h2><div class="sub">Manage many AWS accounts as one group: one bill, shared discounts, and guardrails that no one in a member account can break.</div></header>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 860 230" role="img" aria-label="Organization with OUs and SCP">
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="330" y="10" width="200" height="46" rx="10" fill="#dd344c"/><text x="430" y="38" fill="#fff">Root · Management account</text>
+          <rect x="120" y="96" width="200" height="46" rx="10" fill="#fff" stroke="#dd344c" stroke-width="2"/><text x="220" y="124">OU: Production</text>
+          <rect x="540" y="96" width="200" height="46" rx="10" fill="#fff" stroke="#dd344c" stroke-width="2"/><text x="640" y="124">OU: Development</text>
+          <rect x="60" y="176" width="140" height="40" rx="8" fill="#f4f4f4"/><text x="130" y="201">shop-prod acct</text>
+          <rect x="240" y="176" width="140" height="40" rx="8" fill="#f4f4f4"/><text x="310" y="201">payments acct</text>
+          <rect x="570" y="176" width="140" height="40" rx="8" fill="#f4f4f4"/><text x="640" y="201">dev acct</text>
+        </g>
+        <g stroke="#414d5c" stroke-width="1.5" fill="none"><path d="M430 56 L220 96"/><path d="M430 56 L640 96"/><path d="M220 142 L130 176"/><path d="M220 142 L310 176"/><path d="M640 142 L640 176"/></g>
+        <rect x="750" y="90" width="100" height="58" rx="8" fill="#fff4e5" stroke="#ec7211" stroke-dasharray="4 3"/><text x="800" y="114" text-anchor="middle" font-size="11.5" font-weight="700">SCP</text><text x="800" y="132" text-anchor="middle" font-size="10.5">only ap-south-1</text>
+      </svg>
+    </figure>
+    <ul class="clean">
+      <li><b>Management account:</b> creates the organization and pays the bill. <b>SCPs never restrict the management account.</b></li>
+      <li><b>OU (organizational unit):</b> a folder of accounts. OUs can be nested.</li>
+      <li><b>SCP (service control policy):</b> sets the <b>maximum</b> permissions for every user and role in member accounts, even their root user. An SCP never grants anything by itself; IAM still has to allow it.</li>
+      <li><b>Consolidated billing:</b> one bill. Usage is combined for volume pricing, and Savings Plans/RIs are shared.</li>
+      <li>Other policy types: tag policies, backup policies, AI opt-out policies, RCPs (resource control policies).</li>
+    </ul>
+    <div class="lab" data-lab="orgs">
+      <div class="lh"><h4>Quick try-out · Organization, OU and an SCP</h4><span class="badge">≈ 15 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Open <b>AWS Organizations</b>. If Identity Center already created one, you'll see your organization. Otherwise <span class="ui">Create an organization</span>.</div></li>
+        <li><span class="n"></span><div><span class="ui">AWS accounts → Root → Actions → Create new (OU)</span> → name <code>Development</code>.</div></li>
+        <li><span class="n"></span><div><span class="ui">Policies → Service control policies → Enable</span>. <span class="ui">Create policy</span> → name <code>deny-outside-mumbai</code> → paste:
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "DenyOtherRegions",
+    "Effect": "Deny",
+    "NotAction": ["iam:*", "organizations:*", "sts:*", "support:*", "budgets:*", "ce:*", "cloudfront:*", "route53:*"],
+    "Resource": "*",
+    "Condition": { "StringNotEquals": { "aws:RequestedRegion": "ap-south-1" } }
+  }]
+}</pre>
+Global services (IAM, CloudFront, Route 53…) are excluded with <code>NotAction</code>; otherwise they would break.</div></li>
+        <li><span class="n"></span><div>Attach the SCP to the <code>Development</code> OU (not the root).<span class="check">Any member account moved into Development can now only create resources in Mumbai. Your management account is not affected, which is why you can't test it there.</span></div></li>
+        <li><span class="n"></span><div>Clean up: detach and delete the SCP, delete the OU. Keep the organization if Identity Center uses it.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Prevent all accounts from disabling CloudTrail / using other Regions, even admins" → <b>SCP</b>.</li>
+      <li>"Set up many accounts with best-practice guardrails automatically" → <b>AWS Control Tower</b> (built on Organizations).</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="kms" data-topic data-nav="AWS KMS" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">KMS</div><h2>AWS Key Management Service (KMS)</h2><div class="sub">Creates and guards encryption keys. The keys never leave KMS's hardware unencrypted. Services like S3, EBS and RDS use them to encrypt your data.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🔐</div><p><b>A bank locker for your keys.</b> You never take the master key home. When you need to lock or unlock something, you ask the bank, and the bank checks your ID (IAM + key policy) and writes it down (CloudTrail) every time.</p></div>
+    <table class="kv">
+      <tr><th>Key type</th><th>Who manages it</th><th>Notes</th></tr>
+      <tr><td>AWS owned keys</td><td>AWS, invisible to you</td><td>Used by default for some services. Free.</td></tr>
+      <tr><td>AWS managed keys (<code>aws/s3</code>, <code>aws/ebs</code>…)</td><td>AWS, visible in your account</td><td>Rotated automatically every year. You can't change their policy.</td></tr>
+      <tr><td>Customer managed keys</td><td>You</td><td>You control the key policy, rotation and deletion. About USD 1 per key per month (prorated) plus requests.</td></tr>
+    </table>
+    <h3>Things students always ask</h3>
+    <ul class="clean">
+      <li><b>Envelope encryption:</b> KMS can directly encrypt only up to <b>4 KB</b>. For bigger data, KMS gives a <b>data key</b>; the data is encrypted with the data key, and the data key itself is encrypted by the KMS key and stored next to the data. S3, EBS and RDS do this for you.</li>
+      <li><b>Key policy:</b> every KMS key has one, and it is the main access control. IAM policies only work if the key policy allows the account to use IAM.</li>
+      <li><b>Rotation:</b> optional for customer managed keys (yearly by default, configurable). Old data stays readable because old key material is kept.</li>
+      <li><b>Deletion:</b> you can only <b>schedule</b> deletion, with a waiting period of 7–30 days. After deletion, data encrypted with it is lost forever.</li>
+      <li><b>Regional:</b> a key lives in one Region. Multi-Region keys exist for cross-Region use.</li>
+      <li>Need a dedicated, single-tenant HSM you control? → <b>AWS CloudHSM</b>.</li>
+    </ul>
+    <div class="lab" data-lab="kms">
+      <div class="lh"><h4>Practice 3 · Encrypt and decrypt with your own key</h4><span class="badge">≈ 20 min</span><span class="badge">Uses CloudShell</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>KMS (Mumbai) → <span class="ui">Customer managed keys → Create key</span> → Symmetric, Encrypt and decrypt → Next → alias <code>lab-key</code> → key administrators: your user/role → key users: your user/role → Finish.</div></li>
+        <li><span class="n"></span><div>Open <b>CloudShell</b> (the <code>&gt;_</code> icon in the console top bar; it's free and the CLI is already logged in as you). Run:
+<pre>echo "Synnefo secret: exam on Friday" &gt; secret.txt
+aws kms encrypt --key-id alias/lab-key --plaintext fileb://secret.txt \
+  --query CiphertextBlob --output text | base64 --decode &gt; secret.enc
+cat secret.enc            <span class="c"># unreadable bytes</span>
+aws kms decrypt --ciphertext-blob fileb://secret.enc \
+  --query Plaintext --output text | base64 --decode</pre><span class="check">The last command prints the original sentence. You didn't pass the key ID to <code>decrypt</code>: the ciphertext already records which key was used.</span></div></li>
+        <li><span class="n"></span><div>Disable the key (<span class="ui">Key actions → Disable</span>) and run the decrypt again.<span class="check"><code>DisabledException</code>. Without the key, the data can't be read. Enable it again.</span></div></li>
+        <li><span class="n"></span><div>Use it in S3: create a bucket → <span class="ui">Properties → Default encryption → Edit</span> → <b>SSE-KMS</b> → choose <code>lab-key</code> → Bucket Key enabled → Save. Upload a file and open its properties.<span class="check">Server-side encryption shows your key's ARN. CloudTrail event history will show <code>GenerateDataKey</code> calls on <code>lab-key</code>.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Empty and delete the bucket. Then <span class="ui">Key actions → Schedule key deletion</span> → waiting period <b>7</b> days → confirm.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Encryption at rest with audit of every key use and own control of rotation" → <b>SSE-KMS with a customer managed key</b>.</li>
+      <li>"Many KMS requests are slowing/costing too much for S3" → enable <b>S3 Bucket Keys</b>.</li>
+      <li>"FIPS 140-3 Level 3 dedicated HSM, keys under your exclusive control" → <b>CloudHSM</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="cloudtrail" data-topic data-nav="AWS CloudTrail" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">CT</div><h2>AWS CloudTrail</h2><div class="sub">Records every API call in your account: who did what, when, from where. The CCTV camera of AWS.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">📹</div><p><b>CCTV in an office.</b> It doesn't stop anyone. It records everything so that later you can answer "who deleted the database at 2 a.m.?"</p></div>
+    <h3>What each event records</h3>
+    <div class="tiles">
+      <div class="tile"><b>Who</b><span>User, role or service (identity + ARN)</span></div>
+      <div class="tile"><b>What</b><span>Service and API call, e.g. <code>ec2:TerminateInstances</code></span></div>
+      <div class="tile"><b>When &amp; where</b><span>Time, Region, source IP, user agent (console/CLI)</span></div>
+      <div class="tile"><b>Details</b><span>Request parameters, response, error code</span></div>
+    </div>
+    <table class="kv">
+      <tr><th>Feature</th><th>Meaning</th></tr>
+      <tr><td>Event history</td><td>Last <b>90 days</b> of <b>management</b> events per Region, always on and free. You can't change or export it beyond 90 days.</td></tr>
+      <tr><td>Trail</td><td>Sends events continuously to an <b>S3 bucket</b> (and optionally CloudWatch Logs) for long-term storage. One copy of management events per account is free (you pay for S3).</td></tr>
+      <tr><td>Management events</td><td>Control-plane actions: create/delete/modify resources, console sign-in.</td></tr>
+      <tr><td>Data events</td><td>High-volume actions on data, e.g. S3 <code>GetObject</code>, Lambda <code>Invoke</code>. <b>Off by default</b>, extra cost.</td></tr>
+      <tr><td>CloudTrail Insights</td><td>Detects unusual API activity (e.g. a sudden burst of <code>TerminateInstances</code>).</td></tr>
+      <tr><td>Log file integrity validation</td><td>Digest files prove the logs weren't changed.</td></tr>
+      <tr><td>CloudTrail Lake</td><td>Store events and query them with SQL.</td></tr>
+    </table>
+    <div class="lab" data-lab="trail">
+      <div class="lh"><h4>Practice 4 · Catch yourself in the logs</h4><span class="badge">≈ 30 min</span><span class="badge deck">From your slides: CloudTrail</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Open <b>CloudTrail → Event history</b>. Filter <b>Event name</b> = <code>ConsoleLogin</code>.<span class="check">You see your own sign-ins with the source IP.</span></div></li>
+        <li><span class="n"></span><div><span class="ui">Trails → Create trail</span> → name <code>org-audit</code> (or <code>lab-trail</code>) → <b>Create new S3 bucket</b> → keep log file SSE-KMS encryption <b>off</b> for this lab (SSE-S3 is used) → Log file validation <b>Enabled</b> → Next → Event type <b>Management events</b>, Read + Write → Next → Create.</div></li>
+        <li><span class="n"></span><div>Launch a t3.micro from the <b>console</b>. Then in CloudShell launch one from the <b>CLI</b>:
+<pre>AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query Parameter.Value --output text)
+aws ec2 run-instances --image-id $AMI --instance-type t3.micro \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=cli-trail-test}]' \
+  --query 'Instances[0].InstanceId' --output text</pre></div></li>
+        <li><span class="n"></span><div>Terminate both instances. Create an IAM user <code>trail-test</code>, then delete it.</div></li>
+        <li><span class="n"></span><div>Event history → filter <b>Event name</b> = <code>RunInstances</code>. Open each event.<span class="check">One shows user agent <code>console.amazonaws.com</code> / AWS Internal, the other shows <code>aws-cli/2…</code>. Same action, two tools, both recorded. Also find <code>TerminateInstances</code>, <code>CreateUser</code> and <code>DeleteUser</code>.</span></div></li>
+        <li><span class="n"></span><div>After about 5–15 minutes, open the trail's S3 bucket: <code>AWSLogs/&lt;account-id&gt;/CloudTrail/ap-south-1/YYYY/MM/DD/</code>.<span class="check">Gzipped JSON files with the same events. These stay as long as you keep them. Event history keeps only 90 days.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Delete the trail (or keep one trail for good practice, since one management-event trail is free apart from S3 storage). If deleted, empty and delete its bucket.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Who changed the security group?" → <b>CloudTrail</b>. "Is CPU high?" → <b>CloudWatch</b>.</li>
+      <li>"Keep audit logs for 7 years, tamper-proof" → trail to S3 + log file validation + S3 Object Lock, ideally an <b>organization trail</b> into a separate log account.</li>
+      <li>"Who downloaded this S3 object?" → needs <b>data events</b> turned on.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="waf" data-topic data-nav="AWS WAF" data-tag="extra">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">WAF</div><h2>AWS WAF (Web Application Firewall)</h2><div class="sub">Filters HTTP(S) requests <b>before</b> they reach your app: blocks SQL injection, cross-site scripting, bad bots, floods and unwanted IPs or countries.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🛂</div><p><b>An airport security check for web requests.</b> A security group only checks which door (port) you use. WAF opens the bag (the HTTP request) and checks what's inside.</p></div>
+    <table class="kv">
+      <tr><th>Word</th><th>Meaning</th></tr>
+      <tr><td>Web ACL (protection pack)</td><td>The set of rules attached to a resource, with a default action (Allow or Block).</td></tr>
+      <tr><td>Rule</td><td>A condition + action (Allow, Block, Count, CAPTCHA, Challenge).</td></tr>
+      <tr><td>Managed rule groups</td><td>Ready-made rules from AWS (Core rule set, SQL database, Known bad inputs, IP reputation, Bot Control…) or Marketplace sellers.</td></tr>
+      <tr><td>Rate-based rule</td><td>Blocks an IP that sends more than N requests in a time window (basic DDoS / brute-force protection).</td></tr>
+      <tr><td>IP set / Geo match</td><td>Allow or block lists of IPs or countries.</td></tr>
+    </table>
+    <p><b>Works with:</b> CloudFront, Application Load Balancer, API Gateway (REST), AppSync, Cognito user pools, App Runner, Verified Access, Amplify. <b>Not</b> with NLB or directly on EC2.</p>
+    <p><b>Pricing:</b> per web ACL per month, per rule per month, per million requests (prorated hourly). Delete lab web ACLs the same day.</p>
+    <div class="alert info"><b>AWS Shield</b><b style="display:inline">Shield Standard</b> (free, always on) protects every AWS customer from common network-layer DDoS attacks. <b style="display:inline">Shield Advanced</b> (paid) adds a response team, cost protection and advanced detection.</div>
+    <div class="lab" data-lab="waf">
+      <div class="lh"><h4>Practice 5 · Protect an ALB with WAF</h4><span class="badge">≈ 30 min</span><span class="badge deck">From your slides: WAF</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> attach a web ACL to the ALB from Networking Practice 6, block your own IP, then block an XSS attack with a managed rule. Build that ALB first (two web servers + <code>web-alb</code>).</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Confirm <code>http://&lt;alb-dns&gt;</code> works. Find your public IP (search "what is my IP").</div></li>
+        <li><span class="n"></span><div>WAF &amp; Shield → <span class="ui">IP sets → Create IP set</span> → Region <b>Asia Pacific (Mumbai)</b> → name <code>my-ip</code> → IPv4 → <code>&lt;your-ip&gt;/32</code> → Create.</div></li>
+        <li><span class="n"></span><div><span class="ui">Web ACLs → Create web ACL</span> (in the newer console this may be called a <b>protection pack</b>). Resource type <b>Regional resources</b>, Region Mumbai, name <code>lab-acl</code>. <span class="ui">Add AWS resources</span> → choose <code>web-alb</code>.</div></li>
+        <li><span class="n"></span><div>Add rules: <b>Add my own rules → IP set</b> → name <code>block-me</code> → IP set <code>my-ip</code> → Action <b>Block</b>. Default web ACL action: <b>Allow</b>. Finish creating.</div></li>
+        <li><span class="n"></span><div>Refresh the ALB page (wait ~1 minute).<span class="check"><b>403 Forbidden</b> from <code>awselb/2.0</code>. WAF blocked you before the request reached the servers.</span></div></li>
+        <li><span class="n"></span><div>Edit the web ACL: delete rule <code>block-me</code>. <span class="ui">Add managed rule groups → AWS managed rule groups</span> → enable <b>Core rule set</b> → Save. Then in CloudShell or your terminal:
+<pre>curl -s -o /dev/null -w "%{http_code}\n" "http://&lt;alb-dns&gt;/"
+curl -s -o /dev/null -w "%{http_code}\n" "http://&lt;alb-dns&gt;/?q=&lt;script&gt;alert(1)&lt;/script&gt;"</pre><span class="check">First prints <b>200</b>, second prints <b>403</b>. The Core rule set caught cross-site scripting in the query string.</span></div></li>
+        <li><span class="n"></span><div>Open the web ACL's <span class="ui">Overview</span> / sampled requests.<span class="check">You see the blocked request and which rule matched.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Web ACL → <span class="ui">Associated AWS resources</span> → disassociate the ALB → delete <code>lab-acl</code> → delete IP set <code>my-ip</code>. Then clean up the ALB lab (Networking Practice 7 clean-up).</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Block SQL injection / XSS" → <b>WAF</b> on ALB/CloudFront/API Gateway. "Block one IP at subnet level" → <b>NACL</b>.</li>
+      <li>"Limit each IP to N requests per 5 minutes" → <b>rate-based rule</b>.</li>
+      <li>"Protect an NLB-based app from layer-7 attacks" → put CloudFront (with WAF) in front, or use an ALB.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="macie" data-topic data-nav="Amazon Macie" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#dd344c,#a3162b)">MAC</div><h2>Amazon Macie</h2><div class="sub">Scans your S3 buckets with machine learning and pattern matching to find sensitive data: card numbers, Aadhaar-like IDs, names, addresses, credentials. Also alerts on buckets that are public or not encrypted.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li><b>Bucket inventory</b> (automatic): lists all buckets with their public access, encryption and sharing status.</li>
+      <li><b>Sensitive data discovery:</b> automated (samples buckets continuously) or <b>jobs</b> you run on chosen buckets.</li>
+      <li><b>Findings</b> go to the Macie console, <b>EventBridge</b> and <b>Security Hub</b>, so you can alert or auto-fix.</li>
+      <li>Only S3. For threat detection across the account use <b>GuardDuty</b>; for vulnerability scans use <b>Inspector</b>.</li>
+    </ul>
+    <div class="lab" data-lab="macie">
+      <div class="lh"><h4>Quick try-out · Let Macie find fake card numbers</h4><span class="badge">≈ 20 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>On your laptop create <code>customers.csv</code> with <b>fake test data</b>:
+<pre>name,email,card_number,expiry
+Ravi Kumar,ravi@example.com,4111 1111 1111 1111,12/30
+Anu Thomas,anu@example.com,5555 5555 5555 4444,11/29</pre>(These are standard public test card numbers, not real cards.)</div></li>
+        <li><span class="n"></span><div>Create bucket <code>synnefo-macie-&lt;yourname&gt;</code> and upload the file.</div></li>
+        <li><span class="n"></span><div>Open <b>Amazon Macie</b> (Mumbai) → <span class="ui">Get started → Enable Macie</span>. New accounts get a free trial period.</div></li>
+        <li><span class="n"></span><div><span class="ui">Jobs → Create job</span> → select your bucket → Next → <b>One-time job</b> → managed data identifiers: <b>Recommended</b> → name <code>card-scan</code> → Submit. Wait 10–20 minutes for status <b>Complete</b>.</div></li>
+        <li><span class="n"></span><div><span class="ui">Findings</span>.<span class="check">A finding <code>SensitiveData:S3Object/Financial</code> (or /Multiple) shows credit card numbers in <code>customers.csv</code>, with the count and location.</span></div></li>
+        <li><span class="n"></span><div>Clean up: <span class="ui">Settings → Disable Macie</span> (deletes its data and stops charges). Empty and delete the bucket.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Find PII in S3 / prove no sensitive data is stored in public buckets" → <b>Macie</b>. "Detect compromised instances, unusual API calls" → <b>GuardDuty</b>.</li></ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="cost.html"><small>← Previous group</small><b>AWS Cost Management</b></a><a class="nx" href="storage.html"><small>Next group →</small><b>Storage</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 4: Security, Identity &amp; Compliance</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

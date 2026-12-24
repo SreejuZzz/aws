@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Learning &amp; Analytics · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="analytics-ml">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html" class="cur"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 7 of 13</b> › Machine Learning &amp; Analytics</div>
+<section class="hero">
+  <h1>Machine Learning &amp; Analytics</h1>
+  <p>Stream data, query it with SQL, and use ready-made AI for images, documents, speech and text.</p>
+  <div class="meta"><span>7 syllabus topics</span><span>6 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="kinesis" data-topic data-nav="Amazon Kinesis" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#4d27a8)">KIN</div><h2>Amazon Kinesis family (streaming data)</h2><div class="sub">Collect and process data the moment it is created: clicks, app logs, IoT sensor readings, payment events.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🏞️</div><p><b>A river vs a lake.</b> S3 is a lake: data rests there and you study it later. Kinesis is a river: data keeps flowing, and you place workers along the bank who act on it as it passes.</p></div>
+    <table class="cmp">
+      <tr><th>Service</th><th>What it does</th><th>Remember</th></tr>
+      <tr><td><b>Kinesis Data Streams</b></td><td>A durable stream you write to and read from with your own code (or Lambda). Real time (ms).</td><td>Capacity in <b>shards</b> (provisioned) or <b>on-demand</b>. Data kept 24 h by default, up to 365 days. Consumers can <b>re-read</b>. Order kept per partition key.</td></tr>
+      <tr><td><b>Amazon Data Firehose</b> (was "Kinesis Data Firehose")</td><td>Loads streaming data <b>into</b> S3, Redshift, OpenSearch, Splunk, Snowflake, Iceberg tables or any HTTP endpoint. No code.</td><td><b>Near</b> real time (buffers by size/time). Can transform with Lambda and convert to Parquet. Fully managed, auto-scaling.</td></tr>
+      <tr><td><b>Amazon Managed Service for Apache Flink</b> (was "Kinesis Data Analytics")</td><td>Run SQL/Java/Python Flink apps on streams: windows, aggregations, anomaly detection.</td><td>"Real-time analytics on a stream".</td></tr>
+      <tr><td><b>Kinesis Video Streams</b></td><td>Ingest and store video from cameras.</td><td>Often paired with Rekognition Video.</td></tr>
+    </table>
+    <figure>
+      <svg viewBox="0 0 860 170" role="img" aria-label="Streaming pipeline">
+        <defs><marker id="k1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#4d27a8"/></marker></defs>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="10" y="55" width="130" height="60" rx="10" fill="#e9ebed"/><text x="75" y="82">App / IoT</text><text x="75" y="100" font-weight="400" font-size="11">producers</text>
+          <rect x="200" y="45" width="190" height="80" rx="12" fill="#efe6ff" stroke="#8c4fff" stroke-width="2"/><text x="295" y="80">Data Streams</text><text x="295" y="100" font-weight="400" font-size="11">shards · 24 h–365 days</text>
+          <rect x="460" y="10" width="170" height="50" rx="10" fill="#fff" stroke="#d1d5db"/><text x="545" y="40">Lambda / your app</text>
+          <rect x="460" y="110" width="170" height="50" rx="10" fill="#fff" stroke="#d1d5db"/><text x="545" y="140">Data Firehose</text>
+          <rect x="700" y="110" width="150" height="50" rx="10" fill="#e8f3d8" stroke="#7aa116"/><text x="775" y="140">S3 → Athena</text>
+        </g>
+        <g stroke="#4d27a8" stroke-width="1.8" fill="none" marker-end="url(#k1)"><path d="M140 85 L198 85"/><path d="M390 70 L458 40"/><path d="M390 100 L458 132"/><path d="M630 135 L698 135"/></g>
+      </svg>
+    </figure>
+    <div class="lab" data-lab="kds">
+      <div class="lh"><h4>Practice 1 · Write to and read from a data stream</h4><span class="badge">≈ 20 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Kinesis → <span class="ui">Data streams → Create data stream</span> → name <code>clicks</code> → Capacity mode <b>Provisioned</b>, <b>1</b> shard (cheapest for a lab) → Create. Wait for <b>Active</b>.</div></li>
+        <li><span class="n"></span><div>In CloudShell, send three records (CLI v2 needs the binary-format flag for raw text):
+<pre>for p in home cart checkout; do
+  aws kinesis put-record --stream-name clicks --partition-key user42 \
+    --data "{\"page\":\"$p\"}" --cli-binary-format raw-in-base64-out
+done</pre><span class="check">Each call returns a <code>ShardId</code> and an increasing <code>SequenceNumber</code>.</span></div></li>
+        <li><span class="n"></span><div>Read them back from the start of the shard:
+<pre>IT=$(aws kinesis get-shard-iterator --stream-name clicks --shard-id shardId-000000000000 \
+      --shard-iterator-type TRIM_HORIZON --query ShardIterator --output text)
+aws kinesis get-records --shard-iterator $IT --query 'Records[].Data' --output text \
+  | tr '\t' '\n' | while read d; do echo "$d" | base64 --decode; echo; done</pre><span class="check">Prints the three pages in order: home, cart, checkout. Run it again and you get them again: a stream keeps data for its retention period, unlike a queue.</span></div></li>
+        <li><span class="n"></span><div>Clean up: delete the stream <code>clicks</code> (shards are charged per hour).</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Real-time, multiple consumers, replay data" → <b>Kinesis Data Streams</b>. "Load streaming data into S3/Redshift with no code" → <b>Data Firehose</b>.</li>
+      <li>"Decouple with one consumer, delete after processing" → <b>SQS</b>, not Kinesis.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="athena" data-topic data-nav="Amazon Athena" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#4d27a8)">ATH</div><h2>Amazon Athena</h2><div class="sub">Run standard SQL directly on files in S3. No servers, no loading data. Pay per amount of data scanned.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li>Reads CSV, JSON, Parquet, ORC, Avro, logs (CloudTrail, ALB, VPC Flow Logs). Table definitions live in the <b>AWS Glue Data Catalog</b>.</li>
+      <li><b>Cost:</b> charged per TB scanned (the SQL engine). Reduce it with <b>Parquet/ORC</b> (columnar, compressed) and <b>partitions</b> (e.g. folders by date).</li>
+      <li><b>Federated query:</b> also query RDS, DynamoDB, Redshift and others through connectors.</li>
+    </ul>
+    <div class="lab" data-lab="athena">
+      <div class="lh"><h4>Practice 2 · SQL on a CSV file in S3</h4><span class="badge">≈ 20 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create <code>sales.csv</code> (no header row):
+<pre>2026-11-01,Kochi,Keyboard,2,2998
+2026-11-01,Chennai,Mouse,5,2995
+2026-11-02,Kochi,Mouse,3,1797
+2026-11-02,Bengaluru,Monitor,1,11999</pre>Create bucket <code>synnefo-athena-&lt;yourname&gt;</code> and upload it to the prefix <code>sales/</code> (so the key is <code>sales/sales.csv</code>). Also create the prefix <code>results/</code>.</div></li>
+        <li><span class="n"></span><div>Athena → <span class="ui">Query editor</span>. If asked to set up a query result location, choose <code>s3://synnefo-athena-&lt;yourname&gt;/results/</code> (or the AWS-managed results option if offered).</div></li>
+        <li><span class="n"></span><div>Run one statement at a time:
+<pre>CREATE DATABASE shop;
+
+CREATE EXTERNAL TABLE shop.sales (
+  sale_date string, city string, product string, qty int, amount int
+)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+LOCATION 's3://synnefo-athena-&lt;yourname&gt;/sales/';
+
+SELECT city, SUM(amount) AS revenue
+FROM shop.sales
+GROUP BY city
+ORDER BY revenue DESC;</pre><span class="check">Bengaluru 11999, Kochi 4795, Chennai 2995. Below the results, Athena shows <b>Data scanned</b> (a few bytes). That number is what you pay for.</span></div></li>
+        <li><span class="n"></span><div>Clean up: <code>DROP TABLE shop.sales;</code> then <code>DROP DATABASE shop;</code>. Empty and delete the bucket.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Ad-hoc SQL on S3 logs, serverless, pay per query" → <b>Athena</b>.</li>
+      <li>"Athena queries too slow/expensive" → convert to <b>Parquet</b>, <b>partition</b>, compress.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="ai-services" data-topic data-nav="Ready-made AI services">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">AI</div><h2>Ready-made AI services: no ML knowledge needed</h2><div class="sub">Rekognition, Textract, Transcribe and Translate are pre-trained. You call an API and get results. You don't train any model.</div></header>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 860 120" role="img" aria-label="AI services input and output">
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="10" y="20" width="200" height="80" rx="10" fill="#e0f7f3" stroke="#01a88d"/><text x="110" y="50">Rekognition</text><text x="110" y="70" font-weight="400" font-size="11">image / video →</text><text x="110" y="86" font-weight="400" font-size="11">labels, faces, text, unsafe content</text>
+          <rect x="225" y="20" width="200" height="80" rx="10" fill="#e0f7f3" stroke="#01a88d"/><text x="325" y="50">Textract</text><text x="325" y="70" font-weight="400" font-size="11">scanned document →</text><text x="325" y="86" font-weight="400" font-size="11">text, forms, tables</text>
+          <rect x="440" y="20" width="200" height="80" rx="10" fill="#e0f7f3" stroke="#01a88d"/><text x="540" y="50">Transcribe</text><text x="540" y="70" font-weight="400" font-size="11">speech audio →</text><text x="540" y="86" font-weight="400" font-size="11">text (with timestamps)</text>
+          <rect x="655" y="20" width="195" height="80" rx="10" fill="#e0f7f3" stroke="#01a88d"/><text x="752" y="50">Translate</text><text x="752" y="70" font-weight="400" font-size="11">text in one language →</text><text x="752" y="86" font-weight="400" font-size="11">text in another</text>
+        </g>
+      </svg>
+    </figure>
+    <div class="alert info"><b>Tip for remembering</b><b style="display:inline">Rekognition</b> = "recognise" pictures. <b style="display:inline">Textract</b> = "extract text". <b style="display:inline">Transcribe</b> = write down what was said. <b style="display:inline">Translate</b> = change the language. (<b style="display:inline">Polly</b> is the reverse of Transcribe: text → speech. <b style="display:inline">Comprehend</b> finds meaning/sentiment in text.)</div>
+  </div>
+</section>
+
+<section class="card" id="rekognition" data-topic data-nav="Amazon Rekognition" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">REK</div><h2>Amazon Rekognition</h2><div class="sub">Image and video analysis: objects and scenes (labels), faces and face comparison, text in images, unsafe-content moderation, celebrities, PPE detection.</div></header>
+  <div class="body">
+    <ul class="clean"><li>Real uses: auto-tagging photo libraries, ID verification (compare selfie with ID photo), moderating user uploads, counting people on video.</li></ul>
+    <div class="lab" data-lab="rek">
+      <div class="lh"><h4>Quick try-out · Labels from a photo</h4><span class="badge">≈ 10 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Rekognition → <span class="ui">Label detection</span> (under Demos) → upload any photo of a street, room or food.<span class="check">Labels like "Car 99%", "Road", "Person" with confidence scores and boxes on the image.</span></div></li>
+        <li><span class="n"></span><div>Upload the same photo to an S3 bucket and run in CloudShell:
+<pre>aws rekognition detect-labels --max-labels 5 \
+  --image '{"S3Object":{"Bucket":"&lt;bucket&gt;","Name":"&lt;photo.jpg&gt;"}}' \
+  --query 'Labels[].[Name,Confidence]' --output table</pre></div></li>
+        <li><span class="n"></span><div>Try <span class="ui">Text in image</span> with a photo of a signboard. Clean up: delete the bucket.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Detect inappropriate images users upload" → <b>Rekognition content moderation</b>. "Verify a user's face against their ID" → <b>Rekognition CompareFaces</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="textract" data-topic data-nav="Amazon Textract" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">TXT</div><h2>Amazon Textract</h2><div class="sub">Reads scanned documents and PDFs: plain text (OCR) and the <b>structure</b>, i.e. form key-value pairs, tables, invoices/receipts (AnalyzeExpense), ID documents (AnalyzeID).</div></header>
+  <div class="body">
+    <ul class="clean"><li>Real uses: loan application processing, invoice entry, insurance claims, digitising old records.</li><li>Plain OCR gives you only words. Textract also tells you "this value belongs to the field <i>Date of birth</i>" and keeps table rows and columns.</li></ul>
+    <div class="lab" data-lab="txt">
+      <div class="lh"><h4>Quick try-out · Read a form</h4><span class="badge">≈ 10 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Textract → <span class="ui">Try Amazon Textract / Analyze Document</span> → upload a clear photo of a printed form or bill (or use the sample document shown).</div></li>
+        <li><span class="n"></span><div>Switch between the <b>Raw text</b>, <b>Forms</b> (key-value pairs) and <b>Tables</b> tabs.<span class="check">Forms shows pairs like "Name: …", and Tables shows rows and columns you can download as CSV.</span></div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Extract fields and tables from scanned forms automatically" → <b>Textract</b> (not Rekognition).</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="transcribe" data-topic data-nav="Amazon Transcribe" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">TRS</div><h2>Amazon Transcribe</h2><div class="sub">Speech to text, from recorded files (batch) or live (streaming). Adds timestamps, speaker labels, custom vocabulary, and can redact personal data.</div></header>
+  <div class="body">
+    <ul class="clean"><li>Real uses: subtitles for class videos, call-centre call analysis (Transcribe Call Analytics), meeting notes, medical dictation (Transcribe Medical).</li></ul>
+    <div class="lab" data-lab="trs">
+      <div class="lh"><h4>Quick try-out · Live transcription in the browser</h4><span class="badge">≈ 5 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Transcribe → <span class="ui">Real-time transcription</span> → language <b>English, India</b> (or automatic) → <span class="ui">Start streaming</span> → allow microphone → speak two sentences about AWS → Stop.<span class="check">Your words appear as you speak, with punctuation.</span></div></li>
+        <li><span class="n"></span><div>Optional batch job: upload an MP3 to S3 → <span class="ui">Transcription jobs → Create job</span> → choose the file → output to the service-managed bucket → view the transcript JSON when <b>Complete</b>.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="translate" data-topic data-nav="Amazon Translate" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">TRL</div><h2>Amazon Translate</h2><div class="sub">Neural machine translation between dozens of languages, including Hindi, Malayalam, Tamil, Telugu, Kannada and more. Real-time or batch, with custom terminology.</div></header>
+  <div class="body">
+    <div class="lab" data-lab="trl">
+      <div class="lh"><h4>Quick try-out · English to Malayalam</h4><span class="badge">≈ 5 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Translate → <span class="ui">Real-time translation</span> → Source English, Target <b>Malayalam</b> → type "Your class starts at ten o'clock tomorrow."</div></li>
+        <li><span class="n"></span><div>CloudShell:
+<pre>aws translate translate-text --source-language-code en --target-language-code ml \
+  --text "Please submit your AWS lab report by Friday." --query TranslatedText --output text</pre><span class="check">The Malayalam sentence prints. Change <code>ml</code> to <code>hi</code> or <code>ta</code> to try Hindi or Tamil.</span></div></li>
+        <li><span class="n"></span><div>Custom terminology (optional): a CSV like <code>en,ml</code> / <code>Synnefo,Synnefo</code> keeps brand names untranslated.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Customer support call in Spanish → English text summary" → <b>Transcribe</b> (speech→text) + <b>Translate</b> (+ Comprehend for sentiment).</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="sagemaker" data-topic data-nav="Amazon SageMaker AI" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#01a88d,#016d5c)">SM</div><h2>Amazon SageMaker AI</h2><div class="sub">The full platform to build, train and deploy your <b>own</b> machine learning models. (Renamed from "Amazon SageMaker" to "SageMaker AI" in Dec 2024; "SageMaker" is now the umbrella name that includes SageMaker Unified Studio.)</div></header>
+  <div class="body">
+    <table class="kv">
+      <tr><th>Part</th><th>Meaning</th></tr>
+      <tr><td>SageMaker Studio</td><td>Web IDE with notebooks for data scientists.</td></tr>
+      <tr><td>Training jobs</td><td>Run training on managed instances (GPU), pay only while training.</td></tr>
+      <tr><td>Endpoints</td><td>Host a trained model behind an HTTPS API (real-time, serverless, async or batch transform).</td></tr>
+      <tr><td>SageMaker Canvas</td><td>No-code ML for business users.</td></tr>
+      <tr><td>JumpStart</td><td>Ready-made models and solutions to deploy and fine-tune.</td></tr>
+      <tr><td>Ground Truth</td><td>Label training data with human workers.</td></tr>
+    </table>
+    <div class="alert warn"><b>No hands-on practice</b>Notebook and endpoint instances keep billing while running. Learn when to choose it: if a ready-made AI service (above) already does the job, use that; SageMaker AI is for <b>custom</b> models.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Data scientists build, train and deploy custom models" → <b>SageMaker AI</b>. "Use a foundation model / generative AI via API" → <b>Amazon Bedrock</b>.</li></ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="database.html"><small>← Previous group</small><b>Database</b></a><a class="nx" href="migration.html"><small>Next group →</small><b>Migration &amp; Transfer</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 7: Machine Learning &amp; Analytics</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

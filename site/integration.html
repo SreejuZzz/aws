@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Integration · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="integration">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html" class="cur"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 12 of 13</b> › Application Integration</div>
+<section class="hero">
+  <h1>Application Integration</h1>
+  <p>Let parts of an app talk without waiting on each other: queues, notifications, events, workflows.</p>
+  <div class="meta"><span>4 syllabus topics</span><span>4 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="decouple" data-topic data-nav="Why decouple?">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">⇄</div><h2>Why decouple an application?</h2><div class="sub">If part A calls part B directly and B is slow or down, A fails too. Put a queue, topic or event bus in between, and each part can work, fail and scale on its own.</div></header>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 860 190" role="img" aria-label="Tightly coupled versus decoupled">
+        <defs><marker id="i1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#414d5c"/></marker></defs>
+        <text x="200" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="#d91515">Tightly coupled</text>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="30" y="50" width="130" height="50" rx="10" fill="#fff" stroke="#d1d5db"/><text x="95" y="80">Order site</text>
+          <rect x="240" y="50" width="130" height="50" rx="10" fill="#ffe2e2" stroke="#d91515"/><text x="305" y="80">Invoice (down)</text>
+        </g>
+        <path d="M160 75 L238 75" stroke="#d91515" stroke-width="2" marker-end="url(#i1)"/><text x="200" y="130" text-anchor="middle" font-size="12" fill="#d91515">orders fail while invoice is down</text>
+        <text x="640" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="#037f0c">Decoupled with a queue</text>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="440" y="50" width="120" height="50" rx="10" fill="#fff" stroke="#d1d5db"/><text x="500" y="80">Order site</text>
+          <rect x="590" y="50" width="110" height="50" rx="10" fill="#fce4f0" stroke="#e7157b" stroke-width="2"/><text x="645" y="74">SQS</text><text x="645" y="90" font-weight="400" font-size="11">▮▮▮▮ waiting</text>
+          <rect x="730" y="50" width="120" height="50" rx="10" fill="#ffe2e2" stroke="#d91515"/><text x="790" y="80">Invoice (down)</text>
+        </g>
+        <g stroke="#414d5c" stroke-width="1.8" marker-end="url(#i1)"><path d="M560 75 L588 75"/><path d="M700 75 L728 75"/></g>
+        <text x="645" y="130" text-anchor="middle" font-size="12" fill="#037f0c">orders keep working; invoices catch up later</text>
+      </svg>
+    </figure>
+    <table class="cmp">
+      <tr><th>Service</th><th>Pattern</th><th>One-line memory hook</th></tr>
+      <tr><td><b>SQS</b></td><td>Queue (one consumer handles each message)</td><td>A to-do pile: someone picks one, does it, removes it.</td></tr>
+      <tr><td><b>SNS</b></td><td>Pub/sub (push a copy to every subscriber)</td><td>A WhatsApp broadcast: everyone on the list gets it.</td></tr>
+      <tr><td><b>EventBridge</b></td><td>Event bus with rules (route by content)</td><td>A post office that sorts letters by what's written on them.</td></tr>
+      <tr><td><b>Step Functions</b></td><td>Workflow / orchestration</td><td>A recipe card: step 1, then 2, if X then 3a else 3b.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="sqs" data-topic data-nav="Amazon SQS" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">SQS</div><h2>Amazon SQS (Simple Queue Service)</h2><div class="sub">Fully managed message queues. Producers put messages in; consumers poll, process and delete them. Practically unlimited scale.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th></th><th>Standard queue</th><th>FIFO queue</th></tr>
+      <tr><td><b>Order</b></td><td>Best-effort (may arrive out of order)</td><td>Strict first-in-first-out (per message group)</td></tr>
+      <tr><td><b>Delivery</b></td><td>At-least-once (rarely, a duplicate)</td><td>Exactly-once processing (deduplication)</td></tr>
+      <tr><td><b>Throughput</b></td><td>Nearly unlimited</td><td>High, but limited per API action (more with high-throughput mode)</td></tr>
+      <tr><td><b>Name</b></td><td>any</td><td>must end in <code>.fifo</code></td></tr>
+    </table>
+    <table class="kv">
+      <tr><th>Setting</th><th>Meaning</th></tr>
+      <tr><td>Visibility timeout</td><td>After a consumer receives a message, it's hidden from others for this long (default <b>30 s</b>, max 12 h). Not deleted in time → it reappears and is processed again.</td></tr>
+      <tr><td>Retention</td><td>How long unread messages stay: default <b>4 days</b>, 1 minute to <b>14 days</b>.</td></tr>
+      <tr><td>Message size</td><td>Up to <b>1 MiB</b> (raised from 256 KiB in Aug 2025). Bigger → store in S3, send a pointer.</td></tr>
+      <tr><td>Long polling</td><td><code>WaitTimeSeconds</code> up to 20 s: fewer empty responses, lower cost.</td></tr>
+      <tr><td>Dead-letter queue (DLQ)</td><td>After N failed receives (<code>maxReceiveCount</code>), the message moves to a DLQ for inspection.</td></tr>
+      <tr><td>Delay queue</td><td>Hide new messages for up to 15 minutes before they can be received.</td></tr>
+    </table>
+    <div class="lab" data-lab="sqs">
+      <div class="lh"><h4>Practice 1 · Send, receive, visibility timeout and a DLQ</h4><span class="badge">≈ 20 min</span><span class="badge">CloudShell</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create the queues in CloudShell:
+<pre>DLQ_URL=$(aws sqs create-queue --queue-name orders-dlq --query QueueUrl --output text)
+DLQ_ARN=$(aws sqs get-queue-attributes --queue-url $DLQ_URL --attribute-names QueueArn --query Attributes.QueueArn --output text)
+Q_URL=$(aws sqs create-queue --queue-name orders --attributes "{\"VisibilityTimeout\":\"20\",\"RedrivePolicy\":\"{\\\"deadLetterTargetArn\\\":\\\"$DLQ_ARN\\\",\\\"maxReceiveCount\\\":\\\"2\\\"}\"}" --query QueueUrl --output text)
+echo $Q_URL</pre></div></li>
+        <li><span class="n"></span><div>Send and receive:
+<pre>aws sqs send-message --queue-url $Q_URL --message-body '{"order":101,"item":"keyboard"}'
+aws sqs receive-message --queue-url $Q_URL --wait-time-seconds 5</pre><span class="check">You get the body plus a <code>ReceiptHandle</code>. Run <code>receive-message</code> again immediately: <b>nothing</b>. The message is invisible for 20 s (visibility timeout).</span></div></li>
+        <li><span class="n"></span><div>Wait 20 s and receive again.<span class="check">It's back, because you never deleted it (as if your worker crashed). That was receive number 2. Wait another 20 s and try a 3rd time: nothing comes back, because it passed <code>maxReceiveCount</code> 2 and SQS moved it to <code>orders-dlq</code>. Run <code>aws sqs receive-message --queue-url $DLQ_URL</code> to see it there.</span></div></li>
+        <li><span class="n"></span><div>The correct worker pattern: receive, process, then delete with the receipt handle:
+<pre>aws sqs send-message --queue-url $Q_URL --message-body '{"order":102}'
+RH=$(aws sqs receive-message --queue-url $Q_URL --wait-time-seconds 5 --query 'Messages[0].ReceiptHandle' --output text)
+aws sqs delete-message --queue-url $Q_URL --receipt-handle "$RH"</pre></div></li>
+        <li><span class="n"></span><div>Open both queues in the SQS console and use <span class="ui">Send and receive messages</span> to see the same thing visually.</div></li>
+        <li><span class="n"></span><div>Keep both queues for Practice 2 (SNS fan-out uses <code>orders</code>), then delete them.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Decouple and buffer spikes; workers process at their own pace" → <b>SQS</b> (+ ASG scaling on queue length).</li>
+      <li>"Order must be kept and no duplicates" → <b>FIFO</b>. "Messages processed twice" → visibility timeout shorter than processing time.</li>
+      <li>"Poison messages keep failing" → <b>dead-letter queue</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="sns" data-topic data-nav="Amazon SNS" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">SNS</div><h2>Amazon SNS (Simple Notification Service)</h2><div class="sub">Publish one message to a <b>topic</b>; SNS pushes a copy to every <b>subscriber</b>: SQS queues, Lambda functions, HTTP(S) endpoints, email, SMS, mobile push, Firehose.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li><b>Fan-out:</b> SNS topic → several SQS queues, so each system gets its own copy and processes independently.</li>
+      <li><b>Message filtering:</b> a subscription receives only messages whose attributes (or body) match its filter policy.</li>
+      <li><b>FIFO topics</b> keep order and dedupe, and deliver to SQS FIFO queues.</li>
+      <li>SNS does <b>not</b> store messages for later: if a subscriber is offline, retries happen, then a DLQ if configured.</li>
+    </ul>
+    <figure>
+      <svg viewBox="0 0 860 190" role="img" aria-label="SNS fan-out">
+        <defs><marker id="i2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#b0084d"/></marker></defs>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="10" y="70" width="140" height="50" rx="10" fill="#fff" stroke="#d1d5db"/><text x="80" y="100">Order placed</text>
+          <rect x="220" y="60" width="160" height="70" rx="12" fill="#fce4f0" stroke="#e7157b" stroke-width="2"/><text x="300" y="92">SNS topic</text><text x="300" y="110" font-weight="400" font-size="11">order-events</text>
+          <rect x="470" y="10" width="170" height="44" rx="8" fill="#fff" stroke="#d1d5db"/><text x="555" y="37">SQS → invoice service</text>
+          <rect x="470" y="73" width="170" height="44" rx="8" fill="#fff" stroke="#d1d5db"/><text x="555" y="100">SQS → warehouse</text>
+          <rect x="470" y="136" width="170" height="44" rx="8" fill="#fff" stroke="#d1d5db"/><text x="555" y="163">Email → manager</text>
+        </g>
+        <g stroke="#b0084d" stroke-width="1.8" fill="none" marker-end="url(#i2)"><path d="M150 95 L218 95"/><path d="M380 85 L468 34"/><path d="M380 95 L468 95"/><path d="M380 105 L468 156"/></g>
+        <text x="745" y="100" text-anchor="middle" font-size="12" fill="#414d5c">one publish → three copies</text>
+      </svg>
+    </figure>
+    <div class="lab" data-lab="sns">
+      <div class="lh"><h4>Practice 2 · Fan-out to a queue and your email</h4><span class="badge">≈ 15 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>SNS → <span class="ui">Topics → Create topic</span> → <b>Standard</b> → name <code>order-events</code> → Create.</div></li>
+        <li><span class="n"></span><div><span class="ui">Create subscription</span> → Protocol <b>Email</b> → your email → Create. Click <b>Confirm subscription</b> in the email.</div></li>
+        <li><span class="n"></span><div>Go to SQS → queue <code>orders</code> → <span class="ui">Subscribe to Amazon SNS topic</span> → choose <code>order-events</code> → Save. (The console also adds the queue access policy that lets SNS write to it.)</div></li>
+        <li><span class="n"></span><div>Back on the topic → <span class="ui">Publish message</span> → subject <code>New order</code>, body <code>Order 103: 2 x mouse</code> → Publish.<span class="check">An email arrives, <b>and</b> the <code>orders</code> queue has one message (open <span class="ui">Send and receive messages → Poll for messages</span>; the body is an SNS JSON envelope with your text in <code>Message</code>).</span></div></li>
+        <li><span class="n"></span><div>Clean up: delete the topic (subscriptions go with it), then the queues <code>orders</code> and <code>orders-dlq</code>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"One event must trigger several independent processes" → <b>SNS fan-out to SQS queues</b>. "Each subscriber only wants some messages" → <b>filter policies</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="eventbridge" data-topic data-nav="Amazon EventBridge" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">EVB</div><h2>Amazon EventBridge</h2><div class="sub">A serverless event bus. AWS services, SaaS apps and your own code send events; <b>rules</b> match events by pattern and send them to <b>targets</b>. Also schedules jobs.</div></header>
+  <div class="body">
+    <table class="kv">
+      <tr><th>Part</th><th>Meaning</th></tr>
+      <tr><td>Event bus</td><td><b>default</b> (AWS service events land here), <b>custom</b> buses for your apps, <b>partner</b> buses for SaaS (e.g. Zendesk, Datadog).</td></tr>
+      <tr><td>Rule + event pattern</td><td>JSON pattern like "source = aws.ec2 and state = stopped". Up to 5 targets per rule.</td></tr>
+      <tr><td>Targets</td><td>Lambda, SQS, SNS, Step Functions, ECS task, API destination (any HTTP API), another bus, and many more.</td></tr>
+      <tr><td>EventBridge Scheduler</td><td>One-time or recurring schedules (cron/rate) with time zones, for millions of schedules. The modern replacement for "scheduled rules".</td></tr>
+      <tr><td>Pipes</td><td>Point-to-point: source (SQS, Kinesis, DynamoDB Streams…) → filter → enrich → target, with no code.</td></tr>
+      <tr><td>Archive &amp; replay, Schema registry</td><td>Keep events and replay them; discover event structures.</td></tr>
+    </table>
+    <div class="lab" data-lab="evb">
+      <div class="lh"><h4>Practice 3 · Email me when any EC2 instance stops</h4><span class="badge">≈ 20 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create SNS topic <code>ec2-alerts</code> with an email subscription and confirm it (same as Practice 2).</div></li>
+        <li><span class="n"></span><div>EventBridge → <span class="ui">Rules → Create rule</span> → name <code>ec2-stopped</code>, event bus <b>default</b>, rule type <b>Rule with an event pattern</b> → Next.</div></li>
+        <li><span class="n"></span><div>Event source <b>AWS events</b>. Creation method <b>Custom pattern (JSON editor)</b>:
+<pre>{
+  "source": ["aws.ec2"],
+  "detail-type": ["EC2 Instance State-change Notification"],
+  "detail": { "state": ["stopped"] }
+}</pre>→ Next.</div></li>
+        <li><span class="n"></span><div>Target: <b>AWS service → SNS topic → <code>ec2-alerts</code></b> (EventBridge adds the permission) → Next → Next → Create rule.</div></li>
+        <li><span class="n"></span><div>Launch a t3.micro, wait for Running, then <b>Stop</b> it.<span class="check">Within a minute an email arrives with the event JSON: instance ID, state <code>stopped</code>, Region, time.</span></div></li>
+        <li><span class="n"></span><div>Bonus, schedule: EventBridge → <span class="ui">Schedules → Create schedule</span> → recurring <code>rate(5 minutes)</code> → target SNS <code>ec2-alerts</code> with a message "Take a break!" → create. You'll get an email every 5 minutes. Delete it after the first one.</div></li>
+        <li><span class="n"></span><div>Clean up: delete the rule, the schedule, the SNS topic, and terminate the instance.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"React to AWS service events (instance state, GuardDuty finding, S3 object created)" → <b>EventBridge rule</b>.</li>
+      <li>"Run a Lambda every night at 1 a.m. IST" → <b>EventBridge Scheduler</b> (cron + time zone).</li>
+      <li>"Receive events from a SaaS partner" → <b>partner event bus</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="sfn" data-topic data-nav="AWS Step Functions" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#e7157b,#b0084d)">SFN</div><h2>AWS Step Functions</h2><div class="sub">Visual workflows (state machines) that call AWS services and Lambda in order, with branching, waiting, parallel steps, retries and error handling, without writing that glue code.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🍳</div><p><b>A recipe card.</b> Each step is clear: "Boil water. Wait 5 min. If pasta is soft, drain; else wait 2 more min." Step Functions follows the card and records exactly where each order is, even if it takes a year.</p></div>
+    <table class="cmp">
+      <tr><th></th><th>Standard workflow</th><th>Express workflow</th></tr>
+      <tr><td><b>Max duration</b></td><td>Up to 1 year</td><td>Up to 5 minutes</td></tr>
+      <tr><td><b>Execution</b></td><td>Exactly-once, full history kept</td><td>At-least-once (async) / at-most-once (sync), logs to CloudWatch</td></tr>
+      <tr><td><b>Price</b></td><td>Per state transition</td><td>Per request + duration</td></tr>
+      <tr><td><b>Use</b></td><td>Order processing, approvals with humans, long jobs</td><td>High-volume, short event processing (IoT, streaming)</td></tr>
+    </table>
+    <p><b>State types:</b> Task (do work), Choice (if/else), Wait, Parallel, Map (loop over items, even millions in S3 with Distributed Map), Pass, Succeed, Fail. Written in <b>Amazon States Language</b> (JSON); Workflow Studio lets you drag and drop. Can call 200+ AWS services directly (SDK integrations).</p>
+    <div class="lab" data-lab="sfn">
+      <div class="lh"><h4>Practice 4 · An order-approval workflow with a decision</h4><span class="badge">≈ 20 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Step Functions → <span class="ui">Create state machine</span> → <b>Blank</b> → switch to the <span class="ui">Code</span> view and paste:
+<pre>{
+  "Comment": "Synnefo order approval",
+  "StartAt": "CheckAmount",
+  "States": {
+    "CheckAmount": {
+      "Type": "Choice",
+      "Choices": [
+        { "Variable": "$.amount", "NumericGreaterThan": 10000, "Next": "WaitForManager" }
+      ],
+      "Default": "AutoApprove"
+    },
+    "WaitForManager": { "Type": "Wait", "Seconds": 10, "Next": "ManagerApproved" },
+    "ManagerApproved": { "Type": "Pass", "Result": "Approved by manager", "ResultPath": "$.status", "End": true },
+    "AutoApprove":     { "Type": "Pass", "Result": "Auto-approved",       "ResultPath": "$.status", "End": true }
+  }
+}</pre>Switch back to <span class="ui">Design</span> to see the drawn graph.</div></li>
+        <li><span class="n"></span><div><span class="ui">Config</span>: name <code>order-approval</code>, type <b>Standard</b>, permissions: create new role → <span class="ui">Create</span>.</div></li>
+        <li><span class="n"></span><div><span class="ui">Start execution</span> with input <code>{"order": 201, "amount": 2500}</code>.<span class="check">Graph goes CheckAmount → AutoApprove (green). Output has <code>"status": "Auto-approved"</code>.</span></div></li>
+        <li><span class="n"></span><div>Start another with <code>{"order": 202, "amount": 45000}</code>.<span class="check">CheckAmount → WaitForManager (blue for 10 s) → ManagerApproved. The <span class="ui">Events</span> table shows every state with timestamps: that's the audit history Standard workflows keep.</span></div></li>
+        <li><span class="n"></span><div>Clean up: delete the state machine and its IAM role.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Coordinate several Lambda functions with retries, branching and human approval" → <b>Step Functions</b> (Standard).</li>
+      <li>"Lambda job exceeds 15 minutes because it does many steps" → split into a <b>Step Functions</b> workflow.</li>
+      <li>"Process millions of S3 objects in parallel" → <b>Distributed Map</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="containers.html"><small>← Previous group</small><b>Containers</b></a><a class="nx" href="devtools.html"><small>Next group →</small><b>Developer Tools</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 12: Application Integration</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

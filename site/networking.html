@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking &amp; Content Delivery · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="networking">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html" class="cur"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 2 of 13</b> › Networking &amp; Content Delivery</div>
+<section class="hero">
+  <h1>Networking &amp; Content Delivery</h1>
+  <p>Your private network in AWS, how traffic enters and leaves it, and how users reach your app fast.</p>
+  <div class="meta"><span>10 syllabus topics</span><span>9 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<!-- ============ VPC ============ -->
+<section class="card" id="vpc" data-topic data-nav="Amazon VPC basics" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">VPC</div><h2>Amazon VPC (Virtual Private Cloud)</h2><div class="sub">Your own private, isolated network inside AWS. Every EC2 instance, database and load balancer lives inside a VPC.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🏢</div><p><b>Think of a gated apartment complex.</b> The VPC is the whole compound with a wall around it. <b>Subnets</b> are the separate blocks inside. The <b>internet gateway</b> is the main gate to the road. <b>Route tables</b> are the sign boards that tell people which way to walk. <b>Security groups</b> are the locks on each flat's door, and <b>NACLs</b> are the guards at each block's entrance.</p></div>
+
+    <h3>First: reading a CIDR like 10.0.0.0/16</h3>
+    <p>An IPv4 address has <b>32 bits</b>, written as 4 numbers (0–255). The number after the slash says how many bits are <b>fixed</b> (the network part). The rest are free for hosts. Addresses available = 2<sup>(32 − prefix)</sup>.</p>
+    <table class="cmp">
+      <tr><th>CIDR</th><th>Fixed part</th><th>Addresses</th><th>Range</th><th>Typical use</th></tr>
+      <tr><td><code>10.0.0.0/16</code></td><td>first 2 numbers (10.0)</td><td>65,536</td><td>10.0.0.0 – 10.0.255.255</td><td>A whole VPC</td></tr>
+      <tr><td><code>10.0.1.0/24</code></td><td>first 3 numbers (10.0.1)</td><td>256</td><td>10.0.1.0 – 10.0.1.255</td><td>One subnet</td></tr>
+      <tr><td><code>10.0.1.0/28</code></td><td>28 bits</td><td>16</td><td>10.0.1.0 – 10.0.1.15</td><td>Smallest subnet AWS allows</td></tr>
+      <tr><td><code>203.0.113.5/32</code></td><td>all 32 bits</td><td>1</td><td>just that IP</td><td>"Only my IP" in SG/NACL rules</td></tr>
+      <tr><td><code>0.0.0.0/0</code></td><td>nothing fixed</td><td>all</td><td>every IPv4 address</td><td>"Anywhere / the internet"</td></tr>
+    </table>
+    <p>Smaller number after the slash = bigger network. Use <b>private</b> ranges for VPCs: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>.</p>
+
+    <h3>The words you must know</h3>
+    <table class="kv">
+      <tr><th>Word</th><th>Simple meaning</th><th>Points students ask about</th></tr>
+      <tr><td>VPC</td><td>A private network in one Region.</td><td>It spans <b>all AZs</b> of that Region. You choose its IP range (CIDR), e.g. <code>10.0.0.0/16</code> = 65,536 addresses. Allowed size: /16 (biggest) to /28 (smallest).</td></tr>
+      <tr><td>Subnet</td><td>A smaller piece of the VPC's IP range.</td><td>One subnet lives in <b>exactly one AZ</b>. AWS keeps <b>5 IPs</b> in every subnet (first 4 and last 1), so a /24 gives 251 usable IPs, not 256.</td></tr>
+      <tr><td>Public subnet</td><td>A subnet whose route table sends <code>0.0.0.0/0</code> to an internet gateway.</td><td>"Public" is only about the route. There is no tick box called "public".</td></tr>
+      <tr><td>Private subnet</td><td>No route to an internet gateway.</td><td>Servers here can't be reached from the internet. They can go out through a NAT gateway.</td></tr>
+      <tr><td>Route table</td><td>Rules: "to reach this IP range, go through this target".</td><td>Every route table has a <b>local</b> route (the VPC CIDR), so all subnets in a VPC can talk to each other by default.</td></tr>
+      <tr><td>Internet gateway (IGW)</td><td>The door between the VPC and the internet.</td><td>One per VPC. Free. Highly available by design.</td></tr>
+      <tr><td>Security group (SG)</td><td>Firewall on the network card (ENI).</td><td>Stateful, allow rules only. Can use <b>another SG as the source</b> ("allow from the web-sg").</td></tr>
+      <tr><td>NACL</td><td>Firewall on the subnet.</td><td>Stateless, allow <b>and</b> deny rules, numbered order. Full topic below.</td></tr>
+    </table>
+
+    <figure>
+      <svg viewBox="0 0 860 380" role="img" aria-label="VPC with public and private subnets, IGW and NAT gateway">
+        <defs><marker id="n1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#5a30b5"/></marker></defs>
+        <rect x="370" y="6" width="120" height="36" rx="18" fill="#e9ebed"/><text x="430" y="29" text-anchor="middle" font-size="13" font-weight="700">Internet</text>
+        <rect x="20" y="60" width="820" height="305" rx="16" fill="#f6f2ff" stroke="#8c4fff" stroke-width="2"/>
+        <text x="40" y="84" font-size="14" font-weight="800" fill="#5a30b5">VPC lab-vpc · 10.0.0.0/16 · Region ap-south-1</text>
+        <rect x="380" y="46" width="100" height="30" rx="6" fill="#8c4fff"/><text x="430" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">IGW</text>
+        <path d="M430 42 L430 46" stroke="#5a30b5" stroke-width="2"/>
+        <rect x="40" y="100" width="380" height="250" rx="12" fill="#fff" stroke="#d1d5db" stroke-dasharray="5 4"/><text x="56" y="122" font-size="12.5" font-weight="700" fill="#5f6b7a">AZ ap-south-1a</text>
+        <rect x="440" y="100" width="380" height="250" rx="12" fill="#fff" stroke="#d1d5db" stroke-dasharray="5 4"/><text x="456" y="122" font-size="12.5" font-weight="700" fill="#5f6b7a">AZ ap-south-1b</text>
+        <rect x="56" y="134" width="348" height="92" rx="10" fill="#e7f6ea" stroke="#037f0c"/><text x="70" y="154" font-size="12.5" font-weight="700" fill="#037f0c">Public subnet 10.0.1.0/24</text>
+        <rect x="70" y="166" width="120" height="44" rx="8" fill="#fff" stroke="#ec7211"/><text x="130" y="193" text-anchor="middle" font-size="12" font-weight="700">Bastion / web</text>
+        <rect x="220" y="166" width="160" height="44" rx="8" fill="#fff" stroke="#8c4fff"/><text x="300" y="193" text-anchor="middle" font-size="12" font-weight="700">NAT gateway</text>
+        <rect x="56" y="240" width="348" height="96" rx="10" fill="#fff4f4" stroke="#d91515"/><text x="70" y="260" font-size="12.5" font-weight="700" fill="#d91515">Private subnet 10.0.2.0/24</text>
+        <rect x="70" y="274" width="120" height="44" rx="8" fill="#fff" stroke="#ec7211"/><text x="130" y="301" text-anchor="middle" font-size="12" font-weight="700">App server</text>
+        <rect x="220" y="274" width="160" height="44" rx="8" fill="#fff" stroke="#2e27ad"/><text x="300" y="301" text-anchor="middle" font-size="12" font-weight="700">Database</text>
+        <rect x="456" y="134" width="348" height="92" rx="10" fill="#e7f6ea" stroke="#037f0c"/><text x="470" y="154" font-size="12.5" font-weight="700" fill="#037f0c">Public subnet 10.0.3.0/24</text>
+        <rect x="456" y="240" width="348" height="96" rx="10" fill="#fff4f4" stroke="#d91515"/><text x="470" y="260" font-size="12.5" font-weight="700" fill="#d91515">Private subnet 10.0.4.0/24</text>
+        <g font-size="12" fill="#414d5c">
+          <text x="476" y="182">Public route table:</text><text x="476" y="200"><tspan font-family="JetBrains Mono" font-size="11.5">10.0.0.0/16 → local · 0.0.0.0/0 → IGW</tspan></text>
+          <text x="476" y="288">Private route table:</text><text x="476" y="306"><tspan font-family="JetBrains Mono" font-size="11.5">10.0.0.0/16 → local · 0.0.0.0/0 → NAT</tspan></text>
+        </g>
+        <path d="M130 274 C130 240 300 240 300 212" stroke="#5a30b5" stroke-width="1.8" fill="none" marker-end="url(#n1)"/>
+        <path d="M300 166 C300 120 400 100 420 78" stroke="#5a30b5" stroke-width="1.8" fill="none" marker-end="url(#n1)"/>
+      </svg>
+      <figcaption>The classic two-tier VPC. The private app server reaches the internet only through the NAT gateway.</figcaption>
+    </figure>
+
+    <h3>Security group vs NACL (asked in every exam and interview)</h3>
+    <table class="cmp">
+      <tr><th></th><th>Security group</th><th>Network ACL</th></tr>
+      <tr><td><b>Works on</b></td><td>Network interface (instance level)</td><td>Subnet level</td></tr>
+      <tr><td><b>State</b></td><td>Stateful: reply traffic is allowed automatically</td><td>Stateless: you must allow the reply too</td></tr>
+      <tr><td><b>Rules</b></td><td>Allow only</td><td>Allow and deny</td></tr>
+      <tr><td><b>Order</b></td><td>All rules checked together</td><td>Lowest number first; first match wins</td></tr>
+      <tr><td><b>Default</b></td><td>New SG: no inbound, all outbound</td><td>Default NACL: allow all. A new custom NACL: deny all.</td></tr>
+      <tr><td><b>Use it to</b></td><td>Open the ports your app needs</td><td>Block a bad IP range for the whole subnet</td></tr>
+    </table>
+
+    <div class="alert info"><b>Default VPC vs your own VPC</b>Every Region comes with a <b>default VPC</b> (<code>172.31.0.0/16</code>) with a public subnet in each AZ. That's why your Compute labs "just worked". Real companies build their <b>own</b> VPC with private subnets. That's what you do now.</div>
+
+    <div class="lab" data-lab="vpc">
+      <div class="lh"><h4>Practice 1 · Build a VPC with a public and a private subnet by hand</h4><span class="badge">≈ 25 min</span><span class="badge deck">From your slides: NAT Gateway steps 1–6</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> build the left half of the diagram above yourself. You'll reuse this VPC (<code>lab-vpc</code>) in Practices 2–5. Everything in this practice is free.</div>
+      <ol class="steps">
+        <li class="sec">VPC and subnets</li>
+        <li><span class="n"></span><div>Open <b>VPC</b> (Region Mumbai) → <span class="ui">Your VPCs → Create VPC</span>. Choose <b>VPC only</b> (not "VPC and more", which builds everything for you). Name <code>lab-vpc</code>, IPv4 CIDR <code>10.0.0.0/16</code> → <span class="ui">Create VPC</span>.</div></li>
+        <li><span class="n"></span><div>Select <code>lab-vpc</code> → <span class="ui">Actions → Edit VPC settings</span> → tick <b>Enable DNS hostnames</b> → Save. (Needed later for endpoints and Route 53.)</div></li>
+        <li><span class="n"></span><div><span class="ui">Subnets → Create subnet</span> → VPC <code>lab-vpc</code>. Subnet 1: name <code>public-1a</code>, AZ <b>ap-south-1a</b>, CIDR <code>10.0.1.0/24</code>. Click <span class="ui">Add new subnet</span>. Subnet 2: <code>private-1a</code>, AZ <b>ap-south-1a</b>, CIDR <code>10.0.2.0/24</code> → <span class="ui">Create subnet</span>.</div></li>
+        <li><span class="n"></span><div>Select <code>public-1a</code> → <span class="ui">Actions → Edit subnet settings</span> → tick <b>Enable auto-assign public IPv4 address</b> → Save.</div></li>
+        <li class="sec">Internet gateway and routes</li>
+        <li><span class="n"></span><div><span class="ui">Internet gateways → Create internet gateway</span> → name <code>lab-igw</code> → Create. Then <span class="ui">Actions → Attach to VPC</span> → <code>lab-vpc</code>.</div></li>
+        <li><span class="n"></span><div><span class="ui">Route tables → Create route table</span> → name <code>public-rt</code>, VPC <code>lab-vpc</code>. Create a second one: <code>private-rt</code>.</div></li>
+        <li><span class="n"></span><div>Open <code>public-rt</code> → <span class="ui">Routes → Edit routes → Add route</span>: Destination <code>0.0.0.0/0</code>, Target <b>Internet Gateway</b> → <code>lab-igw</code> → Save.</div></li>
+        <li><span class="n"></span><div><code>public-rt</code> → <span class="ui">Subnet associations → Edit subnet associations</span> → tick <code>public-1a</code> → Save. Do the same for <code>private-rt</code> with <code>private-1a</code>. (Leave <code>private-rt</code> with only the local route for now.)<span class="check">Open <span class="ui">Resource map</span> on <code>lab-vpc</code>: you see 2 subnets → 2 route tables, and only <code>public-rt</code> connected to <code>lab-igw</code>.</span></div></li>
+        <li class="sec">Prove it</li>
+        <li><span class="n"></span><div>Launch an instance <code>pub-web</code> in <code>lab-vpc</code> / <code>public-1a</code> (Amazon Linux 2023, t3.micro, your key pair), new SG <code>lab-web-sg</code>: SSH from My IP, HTTP from Anywhere. Paste the user data from Compute Practice 1 (Apache + hello page).<span class="check"><code>http://&lt;public-ip&gt;</code> opens the page. Your own VPC works.</span></div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Instance in a public subnet can't reach the internet" → check: IGW attached? Route <code>0.0.0.0/0 → IGW</code>? Public IP or Elastic IP on the instance? SG and NACL allow it?</li>
+      <li>Subnet = one AZ. For high availability, put subnets in <b>at least two AZs</b>.</li>
+      <li>You can add a secondary CIDR to a VPC later, but you can't change the primary CIDR.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ GATEWAYS ============ -->
+<section class="card" id="gateways" data-topic data-nav="AWS Gateways + NAT" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">GW</div><h2>AWS Gateways: every "door" of a VPC</h2><div class="sub">The syllabus says "AWS Gateways". These are the gateways that move traffic in and out of a VPC.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>Gateway</th><th>What it connects</th><th>Remember</th></tr>
+      <tr><td><b>Internet gateway (IGW)</b></td><td>VPC ↔ internet, both directions</td><td>Makes a subnet public. Free.</td></tr>
+      <tr><td><b>NAT gateway</b></td><td>Private subnet → internet, <b>outbound only</b></td><td>Servers can download updates, but nobody on the internet can start a connection to them. Charged per hour + per GB.</td></tr>
+      <tr><td><b>Egress-only internet gateway</b></td><td>Outbound-only for <b>IPv6</b></td><td>The IPv6 version of "NAT-like" behaviour.</td></tr>
+      <tr><td><b>Virtual private gateway (VGW)</b></td><td>AWS side of a Site-to-Site VPN or Direct Connect, for one VPC</td><td>Attached to one VPC.</td></tr>
+      <tr><td><b>Customer gateway (CGW)</b></td><td>A record of <b>your</b> office router (public IP, BGP ASN)</td><td>Not a real device in AWS, just its details.</td></tr>
+      <tr><td><b>Transit gateway (TGW)</b></td><td>Many VPCs + VPNs + Direct Connect through one hub</td><td>A cloud router. Full topic below.</td></tr>
+      <tr><td><b>Direct Connect gateway</b></td><td>One Direct Connect link → VPCs in many Regions</td><td>Global object.</td></tr>
+    </table>
+    <div class="alert warn"><b>Don't mix these up:</b><b style="display:inline">API Gateway</b> (build REST APIs) and <b style="display:inline">Storage Gateway</b> (hybrid storage) are separate services. They are not VPC gateways.</div>
+
+    <h3>NAT gateway in detail</h3>
+    <ul class="clean">
+      <li><b>Zonal NAT gateway</b> (classic): lives in <b>one public subnet</b> of one AZ and needs an Elastic IP. For high availability, create <b>one per AZ</b> and point each AZ's private route table to its own NAT.</li>
+      <li><b>Regional NAT gateway</b> (new, Nov 2025): one NAT gateway for the whole VPC that automatically spreads across AZs where your workloads are. It does <b>not</b> need a public subnet.</li>
+      <li>A NAT gateway is managed by AWS: no patching and it scales automatically. The old way, a <b>NAT instance</b> (an EC2 doing NAT), is cheaper but you manage it, and you must turn off source/destination check.</li>
+    </ul>
+
+    <h3>Bastion host (jump server)</h3>
+    <p>A small instance in the <b>public</b> subnet whose only job is to let admins SSH in, and then "jump" to private servers. The private servers allow SSH <b>only from the bastion's security group</b>. Today many companies use <b>Systems Manager Session Manager</b> instead (no open port 22 at all), but bastions are still common and are in your slides.</p>
+
+    <figure>
+      <svg viewBox="0 0 860 170" role="img" aria-label="SSH through bastion, internet via NAT">
+        <defs><marker id="n2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#414d5c"/></marker></defs>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="10" y="20" width="130" height="50" rx="10" fill="#e9ebed"/><text x="75" y="50">Your laptop</text>
+          <rect x="230" y="20" width="150" height="50" rx="10" fill="#e7f6ea" stroke="#037f0c"/><text x="305" y="42">Bastion</text><text x="305" y="60" font-weight="400" font-size="11">public subnet</text>
+          <rect x="470" y="20" width="160" height="50" rx="10" fill="#fff4f4" stroke="#d91515"/><text x="550" y="42">Private server</text><text x="550" y="60" font-weight="400" font-size="11">private subnet</text>
+          <rect x="470" y="105" width="160" height="50" rx="10" fill="#f6f2ff" stroke="#8c4fff"/><text x="550" y="135">NAT gateway</text>
+          <rect x="720" y="105" width="130" height="50" rx="10" fill="#e9ebed"/><text x="785" y="135">Internet</text>
+        </g>
+        <g stroke="#414d5c" stroke-width="1.6" fill="none" marker-end="url(#n2)"><path d="M140 45 L228 45"/><path d="M380 45 L468 45"/><path d="M550 70 L550 103"/><path d="M630 130 L718 130"/></g>
+        <g font-size="11.5" fill="#5f6b7a"><text x="150" y="38">SSH :22</text><text x="390" y="38">SSH :22 (jump)</text><text x="560" y="92">dnf update</text></g>
+      </svg>
+    </figure>
+
+    <div class="lab" data-lab="nat">
+      <div class="lh"><h4>Practice 2 · Bastion host + NAT gateway</h4><span class="badge">≈ 35 min</span><span class="badge deck">From your slides: Bastion Host, NAT Gateway</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> SSH to a private server through a bastion, prove it has no internet, add a NAT gateway, and prove it now has internet (outbound only). Uses <code>lab-vpc</code> from Practice 1.</div>
+      <ol class="steps">
+        <li class="sec">Two instances</li>
+        <li><span class="n"></span><div>Use <code>pub-web</code> from Practice 1 as the bastion (or launch a new t3.micro in <code>public-1a</code> with SSH from My IP).</div></li>
+        <li><span class="n"></span><div>Create SG <code>private-sg</code> in <code>lab-vpc</code>: inbound <b>SSH (22)</b>, source = <b>Custom → the bastion's security group</b> (<code>lab-web-sg</code>). Also add <b>All ICMP – IPv4</b> from <code>10.0.0.0/16</code> (for ping tests).</div></li>
+        <li><span class="n"></span><div>Launch <code>app-private</code> in <code>lab-vpc</code> / <code>private-1a</code>, auto-assign public IP <b>Disable</b>, SG <code>private-sg</code>, same key pair. Note its private IP (e.g. 10.0.2.x).</div></li>
+        <li class="sec">Jump through the bastion</li>
+        <li><span class="n"></span><div>On your laptop, load the key into the SSH agent and jump (the key never leaves your laptop):
+<pre>eval $(ssh-agent)                 <span class="c"># Windows PowerShell: Start-Service ssh-agent (as admin, once)</span>
+ssh-add synnefo-key.pem
+ssh -J ec2-user@&lt;bastion-public-ip&gt; ec2-user@&lt;app-private-ip&gt;</pre>
+<span class="check">Your prompt shows <code>ec2-user@ip-10-0-2-x</code>. You are on the private server.</span>
+Can't use the agent? Your slides' way also works: copy the key to the bastion with <code>scp -i synnefo-key.pem synnefo-key.pem ec2-user@&lt;bastion-ip&gt;:~</code>, SSH to the bastion, <code>chmod 400 synnefo-key.pem</code>, then <code>ssh -i synnefo-key.pem ec2-user@&lt;private-ip&gt;</code>. Delete the key from the bastion afterwards, because a key on a server is a risk.</div></li>
+        <li><span class="n"></span><div>On the private server, try the internet:
+<pre>curl -sS -m 5 -I https://aws.amazon.com      <span class="c"># -m 5 = give up after 5 seconds</span>
+sudo dnf -y install tree</pre><span class="check">Both <b>time out</b>. A private subnet has no way out.</span></div></li>
+        <li class="sec">Add the NAT gateway</li>
+        <li><span class="n"></span><div>VPC → <span class="ui">NAT gateways → Create NAT gateway</span>. Name <code>lab-nat</code>. Availability mode: <b>Zonal</b>. Subnet: <b><code>public-1a</code></b> (a NAT gateway must sit in a <b>public</b> subnet). Connectivity type: <b>Public</b>. <span class="ui">Allocate Elastic IP</span> → <span class="ui">Create NAT gateway</span>. Wait until State is <b>Available</b> (1–2 min).</div></li>
+        <li><span class="n"></span><div>Route tables → <code>private-rt</code> → <span class="ui">Edit routes → Add route</span>: <code>0.0.0.0/0</code> → Target <b>NAT Gateway</b> → <code>lab-nat</code> → Save.</div></li>
+        <li><span class="n"></span><div>Back on the private server, run the same two commands again.<span class="check"><code>curl</code> shows <code>HTTP/2 200</code> and <code>dnf</code> installs <code>tree</code>. Run <code>curl -s https://checkip.amazonaws.com</code>: the IP shown is the <b>NAT gateway's Elastic IP</b>, not the server's.</span></div></li>
+        <li class="sec">Clean up (NAT costs money every hour)</li>
+        <li><span class="n"></span><div>If you go on to Practice 4 now, keep <code>app-private</code>. Delete <code>lab-nat</code> (<span class="ui">Actions → Delete NAT gateway</span>). When it shows <b>Deleted</b>, go to Elastic IPs and <b>release</b> its Elastic IP. Remove the <code>0.0.0.0/0</code> route from <code>private-rt</code> (it now shows "blackhole").</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Private instances must download patches but must not be reachable from the internet" → <b>NAT gateway</b> in a public subnet (or a Regional NAT gateway).</li>
+      <li>"NAT gateway must survive an AZ failure" → one zonal NAT gateway <b>per AZ</b>, or a <b>Regional NAT gateway</b>.</li>
+      <li>"Outbound-only internet for IPv6" → <b>egress-only internet gateway</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ NACL ============ -->
+<section class="card" id="nacl" data-topic data-nav="NACLs" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">ACL</div><h2>Network ACLs (NACLs)</h2><div class="sub">An optional firewall for a whole subnet. Stateless, with numbered allow and deny rules.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">💂</div><p><b>A security guard with a printed list.</b> He checks people going in <b>and</b> coming out, separately. He reads his list from the top (lowest number). The first line that matches decides. He has no memory, so even the reply to your own request must be on his list.</p></div>
+    <h3>How it works</h3>
+    <ul class="clean">
+      <li>Every subnet is linked to <b>exactly one</b> NACL. One NACL can serve many subnets.</li>
+      <li>Rules are checked from the <b>lowest number</b> upward. The first match wins and the rest are ignored. Use gaps (100, 110, 120…) so you can insert rules later.</li>
+      <li>Every NACL ends with a <code>*</code> rule that <b>denies</b> everything not matched.</li>
+      <li><b>Stateless:</b> replies come back on a random high port (an <b>ephemeral port</b>, 1024–65535), so you must allow those ports too.</li>
+    </ul>
+    <figure>
+      <svg viewBox="0 0 860 150" role="img" aria-label="Stateless reply traffic on ephemeral ports">
+        <defs><marker id="n3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#414d5c"/></marker></defs>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="20" y="40" width="150" height="60" rx="10" fill="#e9ebed"/><text x="95" y="66">Browser</text><text x="95" y="84" font-weight="400" font-size="11">port 51234</text>
+          <rect x="350" y="25" width="160" height="90" rx="10" fill="#f6f2ff" stroke="#8c4fff" stroke-width="2"/><text x="430" y="62">NACL</text><text x="430" y="82" font-weight="400" font-size="11">checks both ways</text>
+          <rect x="690" y="40" width="150" height="60" rx="10" fill="#fff4e5" stroke="#ec7211"/><text x="765" y="66">Web server</text><text x="765" y="84" font-weight="400" font-size="11">port 80</text>
+        </g>
+        <g stroke="#414d5c" stroke-width="1.6" fill="none" marker-end="url(#n3)"><path d="M170 55 L348 55"/><path d="M510 55 L688 55"/><path d="M688 88 L512 88"/><path d="M348 88 L172 88"/></g>
+        <g font-size="11.5" fill="#414d5c"><text x="185" y="48">request → dst port 80</text><text x="525" y="48">inbound rule: allow 80</text><text x="525" y="108">outbound rule: allow 1024–65535</text><text x="185" y="108">reply → dst port 51234</text></g>
+      </svg>
+      <figcaption>Forget the outbound ephemeral rule and the page never loads, even though port 80 is open.</figcaption>
+    </figure>
+
+    <div class="lab" data-lab="nacl">
+      <div class="lh"><h4>Practice 3 · See "stateless" with your own eyes</h4><span class="badge">≈ 25 min</span><span class="badge deck">From your slides: NACL</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> put a custom NACL on <code>public-1a</code>, break the website, fix it rule by rule, then block yourself with a deny rule. Uses <code>pub-web</code> in <code>lab-vpc</code>.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Check <code>http://&lt;pub-web-ip&gt;</code> works. Its SG already allows SSH and HTTP.</div></li>
+        <li><span class="n"></span><div>VPC → <span class="ui">Network ACLs → Create network ACL</span> → name <code>lab-nacl</code>, VPC <code>lab-vpc</code> → Create. Look at its rules: inbound and outbound have only <code>*</code> <b>Deny</b>.</div></li>
+        <li><span class="n"></span><div><code>lab-nacl</code> → <span class="ui">Subnet associations → Edit</span> → tick <code>public-1a</code> → Save.<span class="check">Website and SSH both stop working. A new NACL denies everything.</span></div></li>
+        <li><span class="n"></span><div><span class="ui">Inbound rules → Edit</span>: rule <b>100</b> HTTP (80) from <code>0.0.0.0/0</code> Allow; rule <b>110</b> SSH (22) from <code>&lt;your-ip&gt;/32</code> Allow → Save. Refresh the website.<span class="check">Still <b>not</b> working. The reply can't get out.</span></div></li>
+        <li><span class="n"></span><div><span class="ui">Outbound rules → Edit</span>: rule <b>100</b> Custom TCP, ports <code>1024-65535</code>, to <code>0.0.0.0/0</code>, Allow → Save.<span class="check">Website and SSH work now. That's stateless filtering.</span></div></li>
+        <li><span class="n"></span><div>SSH in and run <code>sudo dnf -y install tree</code> (or anything not yet installed).<span class="check">It fails or hangs. The server's own outgoing requests (to port 443) aren't allowed out, and their replies aren't allowed back in.</span></div></li>
+        <li><span class="n"></span><div>Add outbound rule <b>110</b> HTTPS (443) to <code>0.0.0.0/0</code> Allow, and rule <b>120</b> HTTP (80) Allow. Add inbound rule <b>120</b> Custom TCP <code>1024-65535</code> from <code>0.0.0.0/0</code> Allow. Run the install again.<span class="check">Install works.</span></div></li>
+        <li><span class="n"></span><div>Deny test: add inbound rule <b>90</b> → All traffic → source <code>&lt;your-ip&gt;/32</code> → <b>Deny</b>.<span class="check">You can't open the site any more, even though rule 100 allows HTTP. Rule 90 is checked first. Delete rule 90 and it works again.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Edit the subnet associations of the <b>default</b> NACL of <code>lab-vpc</code> to include <code>public-1a</code> again, then delete <code>lab-nacl</code>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Block one IP address or range from reaching a subnet" → <b>NACL deny rule</b> (security groups can't deny).</li>
+      <li>"Inbound allowed but replies don't arrive" → missing NACL <b>outbound ephemeral port</b> rule.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ PEERING + ENDPOINTS ============ -->
+<section class="card" id="endpoints" data-topic data-nav="VPC Peering & Endpoints" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">EP</div><h2>VPC Peering and VPC Endpoints</h2><div class="sub">Peering joins two VPCs. Endpoints let a VPC reach AWS services (S3, DynamoDB, SQS…) privately, without the internet.</div></header>
+  <div class="body">
+    <h3>VPC peering</h3>
+    <ul class="clean">
+      <li>A private link between <b>two</b> VPCs (same or different account, same or different Region). Traffic uses private IPs.</li>
+      <li>CIDRs must <b>not overlap</b>.</li>
+      <li><b>Not transitive:</b> if A↔B and B↔C are peered, A still can't talk to C. With many VPCs this becomes a mesh, which is why Transit Gateway exists.</li>
+      <li>After creating it, the other side must <b>accept</b> it, and <b>both</b> VPCs need routes to each other's CIDR through the peering connection.</li>
+    </ul>
+    <h3>VPC endpoints: two kinds</h3>
+    <table class="cmp">
+      <tr><th></th><th>Gateway endpoint</th><th>Interface endpoint (PrivateLink)</th></tr>
+      <tr><td><b>Services</b></td><td>Only <b>S3</b> and <b>DynamoDB</b></td><td>Most AWS services (SQS, SNS, KMS, ECR, Systems Manager…) and partner services</td></tr>
+      <tr><td><b>How</b></td><td>Adds a route (prefix list) to your route tables</td><td>Puts an ENI with a private IP in your subnet</td></tr>
+      <tr><td><b>Cost</b></td><td><b>Free</b></td><td>Per hour per AZ + per GB</td></tr>
+      <tr><td><b>From on-premises?</b></td><td>No</td><td>Yes (over VPN or Direct Connect)</td></tr>
+    </table>
+    <div class="story"><div class="em">🚇</div><p><b>An endpoint is a private underground tunnel</b> from your compound straight to the AWS service, so you never step onto the public road (internet). It's safer, and you don't pay for a NAT gateway to carry S3 traffic.</p></div>
+
+    <div class="lab" data-lab="endpoint">
+      <div class="lh"><h4>Practice 4 · Reach S3 from a private subnet with no internet</h4><span class="badge">≈ 25 min</span><span class="badge deck">From your slides: VPC Endpoint</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> give the private server an IAM role, show that S3 can't be reached without a NAT, then add a free S3 gateway endpoint and show it works. Uses <code>app-private</code> from Practice 2 <b>after</b> the NAT gateway is deleted.</div>
+      <div class="alert info" style="margin:12px 18px"><b>Change from the slides</b>The slides configure the CLI with access keys. We use an <b>IAM role</b> instead: no keys stored on the server. This is the AWS-recommended way and what the exam expects.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>S3 → <span class="ui">Create bucket</span> → name <code>synnefo-endpoint-&lt;yourname&gt;-&lt;random&gt;</code> (must be unique in the world), Region Mumbai → Create. Upload any small file.</div></li>
+        <li><span class="n"></span><div>IAM → <span class="ui">Roles → Create role</span> → AWS service → <b>EC2</b> → Next → attach <code>AmazonS3ReadOnlyAccess</code> → name <code>ec2-s3-read</code> → Create.</div></li>
+        <li><span class="n"></span><div>EC2 → select <code>app-private</code> → <span class="ui">Actions → Security → Modify IAM role</span> → <code>ec2-s3-read</code> → Update.</div></li>
+        <li><span class="n"></span><div>Jump into <code>app-private</code> (Practice 2, step 4). Make sure <code>private-rt</code> has <b>no</b> <code>0.0.0.0/0</code> route. Run:
+<pre>aws sts get-caller-identity --region ap-south-1 --cli-connect-timeout 5
+aws s3 ls --region ap-south-1 --cli-connect-timeout 5</pre><span class="check">Both fail with a connect timeout. The role is fine, but there is no path to AWS's public endpoints.</span></div></li>
+        <li><span class="n"></span><div>VPC → <span class="ui">Endpoints → Create endpoint</span>. Name <code>s3-gw</code>. Type <b>AWS services</b>. Search <code>s3</code> and select <code>com.amazonaws.ap-south-1.s3</code> with Type <b>Gateway</b>. VPC <code>lab-vpc</code>. Route tables: tick <code>private-rt</code>. Policy: Full access → <span class="ui">Create endpoint</span>.<span class="check"><code>private-rt</code> now has a route whose destination is a prefix list <code>pl-…</code> and whose target is <code>vpce-…</code>.</span></div></li>
+        <li><span class="n"></span><div>Run <code>aws s3 ls --region ap-south-1</code> and <code>aws s3 ls s3://&lt;your-bucket&gt; --region ap-south-1</code> again.<span class="check">You see your bucket and your file. <code>aws sts get-caller-identity</code> still fails: the gateway endpoint covers only S3. STS would need an <b>interface</b> endpoint.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Delete the endpoint <code>s3-gw</code>. Empty and delete the bucket. Terminate <code>app-private</code> and <code>pub-web</code> unless you are doing Practice 5 next (it reuses <code>lab-vpc</code>).</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Private EC2 needs S3 access without internet and with lowest cost" → <b>S3 gateway endpoint</b>.</li>
+      <li>"Access S3 from on-premises over Direct Connect privately" → <b>S3 interface endpoint</b>.</li>
+      <li>"Allow bucket access only from my VPC" → bucket policy with condition <code>aws:SourceVpce</code>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ TGW ============ -->
+<section class="card" id="tgw" data-topic data-nav="Transit Gateway" data-tag="extra">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">TGW</div><h2>AWS Transit Gateway</h2><div class="sub">A cloud router. Connect many VPCs and on-premises networks to one central hub instead of peering every pair.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🚉</div><p><b>Like a central bus stand.</b> Without it, every town needs a direct road to every other town (10 towns = 45 roads). With it, every town has one road to the bus stand. Add a new town and you build one road, not ten.</p></div>
+    <figure>
+      <svg viewBox="0 0 860 230" role="img" aria-label="Peering mesh versus transit gateway hub">
+        <text x="200" y="22" text-anchor="middle" font-size="13" font-weight="700">VPC peering: full mesh</text>
+        <g stroke="#d91515" stroke-width="1.4"><path d="M120 70 L280 70"/><path d="M120 70 L120 190"/><path d="M120 70 L280 190"/><path d="M280 70 L120 190"/><path d="M280 70 L280 190"/><path d="M120 190 L280 190"/></g>
+        <g font-size="12" font-weight="700" text-anchor="middle"><circle cx="120" cy="70" r="26" fill="#f6f2ff" stroke="#8c4fff"/><text x="120" y="74">VPC1</text><circle cx="280" cy="70" r="26" fill="#f6f2ff" stroke="#8c4fff"/><text x="280" y="74">VPC2</text><circle cx="120" cy="190" r="26" fill="#f6f2ff" stroke="#8c4fff"/><text x="120" y="194">VPC3</text><circle cx="280" cy="190" r="26" fill="#f6f2ff" stroke="#8c4fff"/><text x="280" y="194">VPC4</text></g>
+        <text x="640" y="22" text-anchor="middle" font-size="13" font-weight="700">Transit Gateway: hub and spoke</text>
+        <g stroke="#037f0c" stroke-width="1.8"><path d="M640 130 L520 70"/><path d="M640 130 L760 70"/><path d="M640 130 L520 190"/><path d="M640 130 L760 190"/><path d="M640 130 L640 215"/></g>
+        <g font-size="12" font-weight="700" text-anchor="middle"><rect x="595" y="110" width="90" height="40" rx="8" fill="#8c4fff"/><text x="640" y="135" fill="#fff">TGW</text>
+        <circle cx="520" cy="70" r="26" fill="#f6f2ff" stroke="#8c4fff"/><text x="520" y="74">VPC1</text><circle cx="760" cy="70" r="26" fill="#f6f2ff" stroke="#8c4fff"/><text x="760" y="74">VPC2</text><circle cx="520" cy="190" r="26" fill="#f6f2ff" stroke="#8c4fff"/><text x="520" y="194">VPC3</text><circle cx="760" cy="190" r="26" fill="#f6f2ff" stroke="#8c4fff"/><text x="760" y="194">VPC4</text>
+        <text x="700" y="222" font-weight="400" font-size="11.5" fill="#414d5c">VPN / office</text></g>
+      </svg>
+    </figure>
+    <h3>Key points</h3>
+    <ul class="clean">
+      <li><b>Attachments:</b> each VPC, VPN, Direct Connect gateway or peered TGW joins as an attachment.</li>
+      <li><b>TGW route tables</b> decide which attachment can reach which. By default, all attachments share one route table and can reach each other.</li>
+      <li><b>Transitive routing works</b>, unlike VPC peering.</li>
+      <li>Regional, but you can <b>peer TGWs across Regions</b>. Share it across accounts with <b>AWS RAM</b>.</li>
+      <li><b>Pricing:</b> per attachment per hour plus per GB processed. Don't leave a lab TGW running.</li>
+    </ul>
+
+    <div class="lab" data-lab="tgw">
+      <div class="lh"><h4>Practice 5 · Connect three VPCs through one Transit Gateway</h4><span class="badge">≈ 45 min</span><span class="badge deck">From your slides: Transit Gateway</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> use <code>lab-vpc</code> (10.0.0.0/16) as VPC1, make two small private VPCs, join all three to a TGW, and ping across them from the public instance.</div>
+      <ol class="steps">
+        <li class="sec">Two more VPCs</li>
+        <li><span class="n"></span><div>Create VPC <code>vpc2</code> CIDR <code>10.2.0.0/16</code> with one subnet <code>vpc2-a</code> <code>10.2.1.0/24</code> in ap-south-1a. Create <code>vpc3</code> <code>10.3.0.0/16</code> with subnet <code>vpc3-a</code> <code>10.3.1.0/24</code>. No internet gateways: these are private.</div></li>
+        <li><span class="n"></span><div>Launch one t3.micro in each (<code>vm2</code>, <code>vm3</code>), no public IP. Give each a new SG allowing <b>All ICMP – IPv4</b> from <code>10.0.0.0/8</code>. Note their private IPs.</div></li>
+        <li><span class="n"></span><div>Make sure <code>pub-web</code> in <code>lab-vpc</code> is running and its SG allows All ICMP from <code>10.0.0.0/8</code> (add the rule if not).</div></li>
+        <li class="sec">Transit Gateway</li>
+        <li><span class="n"></span><div>VPC → <span class="ui">Transit gateways → Create transit gateway</span> → name <code>lab-tgw</code>. Keep the defaults: Amazon side ASN blank (AWS picks one), <b>Default route table association</b> and <b>Default route table propagation</b> ticked → Create. Wait for <b>Available</b>.</div></li>
+        <li><span class="n"></span><div><span class="ui">Transit gateway attachments → Create</span> three times: type <b>VPC</b>, TGW <code>lab-tgw</code>, and VPC <code>lab-vpc</code> (subnet <code>public-1a</code>), then <code>vpc2</code> (<code>vpc2-a</code>), then <code>vpc3</code> (<code>vpc3-a</code>). Wait for each to be <b>Available</b>.<span class="check"><span class="ui">Transit gateway route tables</span> → Routes shows 10.0.0.0/16, 10.2.0.0/16 and 10.3.0.0/16 (propagated automatically).</span></div></li>
+        <li class="sec">VPC route tables</li>
+        <li><span class="n"></span><div>Add a route <code>10.0.0.0/8 → Transit Gateway lab-tgw</code> to: <code>public-rt</code> (lab-vpc), and the <b>main</b> route table of <code>vpc2</code> and of <code>vpc3</code>.</div></li>
+        <li><span class="n"></span><div>SSH into <code>pub-web</code> and run <code>ping -c 3 &lt;vm2-private-ip&gt;</code> and <code>ping -c 3 &lt;vm3-private-ip&gt;</code>.<span class="check">Replies arrive from both. Three VPCs, one hub. Optional: jump into vm2 (<code>ssh -J</code>, needing SSH allowed from 10.0.0.0/8) and ping vm3: VPC2 → VPC3 also works, which is transitive routing.</span></div></li>
+        <li class="sec">Clean up (charged per attachment per hour)</li>
+        <li><span class="n"></span><div>Delete the 3 TGW attachments → wait → delete <code>lab-tgw</code>. Terminate vm2, vm3. Delete <code>vpc2</code> and <code>vpc3</code>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Connect hundreds of VPCs and on-premises with simple management" → <b>Transit Gateway</b>.</li>
+      <li>"Just two VPCs, cheapest" → <b>VPC peering</b> (no hourly charge).</li>
+      <li>"More VPN bandwidth" → Site-to-Site VPN on a TGW with <b>ECMP</b> across several tunnels.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ VPN ============ -->
+<section class="card" id="vpn" data-topic data-nav="VPN & Direct Connect" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">VPN</div><h2>VPN and Direct Connect</h2><div class="sub">Ways to connect your office or your laptop to a VPC privately.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>Option</th><th>How it works</th><th>Speed / setup time</th><th>Use when</th></tr>
+      <tr><td><b>AWS Site-to-Site VPN</b></td><td>Encrypted IPsec tunnels over the <b>internet</b> between your office router (customer gateway) and a VGW or TGW. Always <b>2 tunnels</b> for redundancy.</td><td>About 1.25 Gbps per standard tunnel · minutes to set up</td><td>Quick, cheap office ↔ VPC link. Backup for Direct Connect.</td></tr>
+      <tr><td><b>AWS Client VPN</b></td><td>Each employee's laptop connects with an OpenVPN-based client.</td><td>Per user · minutes</td><td>Work-from-home staff need to reach private servers.</td></tr>
+      <tr><td><b>AWS Direct Connect (DX)</b></td><td>A <b>dedicated private fibre line</b> from your data centre to an AWS location. Does not use the internet.</td><td>1, 10, 100 Gbps (and more) · weeks to months</td><td>Steady high bandwidth, low and consistent delay. <b>Not encrypted by default</b>: add a VPN on top or MACsec.</td></tr>
+    </table>
+    <figure>
+      <svg viewBox="0 0 860 170" role="img" aria-label="Site-to-site VPN with two tunnels">
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="20" y="50" width="170" height="70" rx="10" fill="#e9ebed"/><text x="105" y="80">Office network</text><text x="105" y="100" font-weight="400" font-size="11">Customer gateway (router)</text>
+          <rect x="460" y="50" width="150" height="70" rx="10" fill="#8c4fff"/><text x="535" y="90" fill="#fff">VGW or TGW</text>
+          <rect x="680" y="40" width="160" height="90" rx="12" fill="#f6f2ff" stroke="#8c4fff" stroke-width="2"/><text x="760" y="90">VPC</text>
+        </g>
+        <path d="M190 72 C300 40 360 40 458 72" stroke="#037f0c" stroke-width="2.2" fill="none"/><path d="M190 100 C300 130 360 130 458 100" stroke="#037f0c" stroke-width="2.2" fill="none" stroke-dasharray="7 5"/>
+        <path d="M610 85 L678 85" stroke="#414d5c" stroke-width="2"/>
+        <text x="324" y="38" text-anchor="middle" font-size="11.5" fill="#037f0c">Tunnel 1 (IPsec over internet)</text><text x="324" y="148" text-anchor="middle" font-size="11.5" fill="#037f0c">Tunnel 2 (standby / active)</text>
+      </svg>
+    </figure>
+    <div class="alert warn"><b>No practice for this one.</b>A real Site-to-Site VPN needs a router on the other side, and Direct Connect needs a physical line. If you want to see it, the AWS console lets you create a VPN connection and <span class="ui">Download configuration</span> for your router model, but delete it right away because it is charged per hour.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Connect office to AWS today, encrypted, low cost" → <b>Site-to-Site VPN</b>. "Consistent high bandwidth, private line" → <b>Direct Connect</b>.</li>
+      <li>"Direct Connect + encryption" → run a <b>VPN over DX</b> (or MACsec). "Highly available DX" → two DX connections at two locations, or DX + VPN backup.</li>
+      <li>"One DX to VPCs in several Regions" → <b>Direct Connect gateway</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ ELB ============ -->
+<section class="card" id="elb" data-topic data-nav="Elastic Load Balancing" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">ELB</div><h2>Elastic Load Balancing (ALB, NLB, GWLB)</h2><div class="sub">Spreads incoming traffic over many healthy targets in many AZs. One address for users, many servers behind it.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🎫</div><p><b>The token counter at a bank.</b> Customers don't choose a cashier. The token machine sends each person to a free, working counter. If a cashier goes on break (unhealthy), no one is sent there.</p></div>
+    <h3>Parts of a load balancer</h3>
+    <table class="kv">
+      <tr><th>Part</th><th>Meaning</th></tr>
+      <tr><td>Listener</td><td>"Listen on this protocol and port" (e.g. HTTP 80, HTTPS 443, TCP 80).</td></tr>
+      <tr><td>Rule (ALB only)</td><td>"If the path is <code>/api/*</code>, send to target group B". Can match path, host, header, query string, method, source IP.</td></tr>
+      <tr><td>Target group</td><td>The list of targets (instances, IPs, Lambda) plus the <b>health check</b> settings.</td></tr>
+      <tr><td>Health check</td><td>The LB calls e.g. <code>GET /</code> every few seconds. Only healthy targets get traffic.</td></tr>
+    </table>
+    <h3>Which load balancer?</h3>
+    <table class="cmp">
+      <tr><th></th><th>Application LB (ALB)</th><th>Network LB (NLB)</th><th>Gateway LB (GWLB)</th></tr>
+      <tr><td><b>OSI layer</b></td><td>7 (HTTP, HTTPS, gRPC)</td><td>4 (TCP, UDP, TLS)</td><td>3 (IP packets, GENEVE)</td></tr>
+      <tr><td><b>Best at</b></td><td>Web apps, microservices, path/host routing</td><td>Extreme speed, millions of requests/s, very low latency</td><td>Putting firewall / inspection appliances in the path</td></tr>
+      <tr><td><b>Static IP?</b></td><td>No (use the DNS name)</td><td><b>Yes</b>, one per AZ, and you can use Elastic IPs</td><td>—</td></tr>
+      <tr><td><b>Targets</b></td><td>Instances, IPs, Lambda</td><td>Instances, IPs, an ALB</td><td>Appliance instances / IPs</td></tr>
+      <tr><td><b>Extras</b></td><td>Sticky sessions, redirects, fixed responses, user login (Cognito/OIDC), WAF</td><td>Keeps the client's source IP, security groups supported</td><td>Transparent to the app</td></tr>
+    </table>
+    <div class="alert info"><b>Classic Load Balancer</b>The old CLB is "previous generation". Don't use it for new work. If you see it in a question, the answer is usually "migrate to ALB or NLB".</div>
+    <figure>
+      <svg viewBox="0 0 860 230" role="img" aria-label="ALB with path-based routing to two target groups">
+        <defs><marker id="n4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#414d5c"/></marker></defs>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="10" y="90" width="120" height="50" rx="10" fill="#e9ebed"/><text x="70" y="120">Users</text>
+          <rect x="210" y="75" width="180" height="80" rx="12" fill="#f6f2ff" stroke="#8c4fff" stroke-width="2"/><text x="300" y="105">ALB</text><text x="300" y="125" font-weight="400" font-size="11">listener HTTP :80</text><text x="300" y="141" font-weight="400" font-size="11">two AZs</text>
+          <rect x="500" y="20" width="160" height="70" rx="10" fill="#fff" stroke="#d1d5db"/><text x="580" y="45">TG "web"</text><text x="580" y="65" font-weight="400" font-size="11">path /* (default)</text>
+          <rect x="500" y="140" width="160" height="70" rx="10" fill="#fff" stroke="#d1d5db"/><text x="580" y="165">TG "api"</text><text x="580" y="185" font-weight="400" font-size="11">path /api/*</text>
+          <rect x="720" y="20" width="60" height="30" rx="6" fill="#d7f5d9" stroke="#037f0c"/><text x="750" y="40" font-size="11">EC2</text>
+          <rect x="790" y="20" width="60" height="30" rx="6" fill="#d7f5d9" stroke="#037f0c"/><text x="820" y="40" font-size="11">EC2</text>
+          <rect x="720" y="160" width="60" height="30" rx="6" fill="#d7f5d9" stroke="#037f0c"/><text x="750" y="180" font-size="11">EC2</text>
+          <rect x="790" y="160" width="60" height="30" rx="6" fill="#ffe2e2" stroke="#d91515"/><text x="820" y="180" font-size="11">✗ sick</text>
+        </g>
+        <g stroke="#414d5c" stroke-width="1.6" fill="none" marker-end="url(#n4)"><path d="M130 115 L208 115"/><path d="M390 100 L498 58"/><path d="M390 130 L498 172"/><path d="M660 50 L718 36"/><path d="M660 176 L718 176"/></g>
+        <text x="680" y="222" font-size="11.5" fill="#d91515">failed health check → no traffic</text>
+      </svg>
+    </figure>
+
+    <div class="lab" data-lab="alb">
+      <div class="lh"><h4>Practice 6 · Application Load Balancer across two AZs</h4><span class="badge">≈ 35 min</span><span class="badge">Uses default VPC</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> put two web servers behind an ALB, see traffic go to both, break one and watch the ALB stop sending traffic to it.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create SG <code>alb-sg</code> (default VPC): inbound HTTP 80 from <code>0.0.0.0/0</code>. Create SG <code>web-behind-alb</code>: inbound HTTP 80 from <b>source = <code>alb-sg</code></b>, SSH 22 from My IP.</div></li>
+        <li><span class="n"></span><div>Launch two instances <code>web-a</code> in <b>ap-south-1a</b> and <code>web-b</code> in <b>ap-south-1b</b> (pick the subnet when editing network settings), SG <code>web-behind-alb</code>, user data from Compute Practice 1.</div></li>
+        <li><span class="n"></span><div>EC2 → <span class="ui">Target Groups → Create target group</span> → Instances → name <code>web-tg</code>, HTTP 80, default VPC, health check path <code>/</code> → Next → select both instances → <span class="ui">Include as pending below</span> → Create.</div></li>
+        <li><span class="n"></span><div>EC2 → <span class="ui">Load Balancers → Create load balancer → Application Load Balancer</span>. Name <code>web-alb</code>, <b>Internet-facing</b>, IPv4. Network mapping: tick <b>ap-south-1a</b> and <b>ap-south-1b</b>. Security group: remove default, choose <code>alb-sg</code>. Listener HTTP:80 → forward to <code>web-tg</code> → Create.</div></li>
+        <li><span class="n"></span><div>Wait for State <b>Active</b> and both targets <b>healthy</b> in <code>web-tg</code> → Targets. Open the ALB's <b>DNS name</b> in your browser and refresh several times.<span class="check">The hostname in the page alternates between the two servers' private names.</span></div></li>
+        <li><span class="n"></span><div>Try the instances' public IPs directly.<span class="check">They time out. Their SG only accepts traffic from <code>alb-sg</code>. Users must come through the ALB.</span></div></li>
+        <li><span class="n"></span><div>SSH into <code>web-a</code> and run <code>sudo systemctl stop httpd</code>. Watch <code>web-tg</code> → Targets for about 1 minute.<span class="check"><code>web-a</code> becomes <b>unhealthy</b>, and every refresh now shows only <code>web-b</code>. Start httpd again and it returns.</span></div></li>
+        <li><span class="n"></span><div>Optional, path rule: on <code>web-b</code> run <code>sudo mkdir -p /var/www/html/api &amp;&amp; echo "API on $(hostname)" | sudo tee /var/www/html/api/index.html</code>. Create a target group <code>api-tg</code> with only <code>web-b</code>. On the ALB listener add a rule: <b>Path</b> <code>/api/*</code> → forward to <code>api-tg</code>. Open <code>http://&lt;alb-dns&gt;/api/</code>.<span class="check">Always answered by web-b.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Keep everything if you'll do Practice 7 (NLB) or the WAF lab in Security now. Otherwise delete the ALB, then the target groups, then terminate both instances.</div></li>
+      </ol>
+    </div>
+
+    <div class="lab" data-lab="nlb">
+      <div class="lh"><h4>Practice 7 · Network Load Balancer</h4><span class="badge">≈ 15 min</span><span class="badge deck">From your slides: NLB</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> put the same two servers behind a layer-4 NLB and compare it with the ALB.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Edit SG <code>web-behind-alb</code>: add inbound HTTP 80 from <b>My IP</b>. (With an NLB, the server sees your real IP, so the SG must allow the clients.)</div></li>
+        <li><span class="n"></span><div>Create target group <code>web-tcp-tg</code>: Instances, protocol <b>TCP</b>, port 80, both instances.</div></li>
+        <li><span class="n"></span><div>Create load balancer → <b>Network Load Balancer</b> → <code>web-nlb</code>, Internet-facing, both AZs. Security group: you can attach <code>alb-sg</code> (NLBs support security groups). Listener <b>TCP 80</b> → <code>web-tcp-tg</code> → Create.</div></li>
+        <li><span class="n"></span><div>When targets are healthy, open <code>http://&lt;nlb-dns&gt;</code>.<span class="check">The page loads. On <code>web-a</code>, <code>sudo tail /var/log/httpd/access_log</code> shows <b>your own public IP</b> as the client. With the ALB it showed the ALB's private IP. NLB keeps the client IP.</span></div></li>
+        <li><span class="n"></span><div>Look at the NLB's <span class="ui">Network mapping</span>: each AZ has one fixed IPv4 address.</div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Delete <code>web-nlb</code> and <code>web-alb</code>, then all target groups, then terminate <code>web-a</code> and <code>web-b</code>. Delete SGs <code>web-behind-alb</code> and <code>alb-sg</code>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Route by URL path or hostname" → <b>ALB</b>. "Static IP / UDP / millions of connections" → <b>NLB</b>. "Insert third-party firewalls" → <b>GWLB</b>.</li>
+      <li>"Users must log in again after each request" → turn on <b>sticky sessions</b>, or better, keep sessions in ElastiCache/DynamoDB.</li>
+      <li>"HTTPS with a free certificate" → ACM certificate on the ALB/NLB listener.</li>
+      <li>ASG + ALB: attach the ASG to the target group and switch the ASG's health check to <b>ELB</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ ROUTE 53 ============ -->
+<section class="card" id="r53" data-topic data-nav="Amazon Route 53" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">R53</div><h2>Amazon Route 53</h2><div class="sub">AWS's DNS service: turns names like <code>shop.synnefo.in</code> into IP addresses. It can also register domains and check health.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">📒</div><p><b>The phone contacts list of the internet.</b> You type a name. DNS looks it up and dials the number (IP) for you. Route 53 can also be smart: give a different number depending on where you are, or skip a number that isn't answering.</p></div>
+    <h3>Main parts</h3>
+    <table class="kv">
+      <tr><th>Part</th><th>Meaning</th></tr>
+      <tr><td>Hosted zone</td><td>A container for the records of one domain. <b>Public</b> = answers the internet. <b>Private</b> = answers only inside the VPCs you link to it.</td></tr>
+      <tr><td>Record</td><td>One line: name, type, value, TTL (how long others may cache it).</td></tr>
+      <tr><td>A / AAAA</td><td>Name → IPv4 / IPv6 address.</td></tr>
+      <tr><td>CNAME</td><td>Name → another name. <b>Not allowed at the zone apex</b> (the bare domain, e.g. <code>synnefo.in</code>).</td></tr>
+      <tr><td>Alias (AWS only)</td><td>Name → an AWS resource (ALB, CloudFront, S3 website…). Works at the apex, is free to query, and follows the resource's IP changes.</td></tr>
+      <tr><td>Health check</td><td>Route 53 tests an endpoint and stops answering with it when it fails.</td></tr>
+    </table>
+    <h3>Routing policies</h3>
+    <table class="cmp">
+      <tr><th>Policy</th><th>Answer given</th><th>Example</th></tr>
+      <tr><td>Simple</td><td>One record (may hold several IPs, returned in random order)</td><td>A small website.</td></tr>
+      <tr><td>Weighted</td><td>Split by percentage</td><td>90% old version, 10% new version.</td></tr>
+      <tr><td>Latency</td><td>The Region with the lowest delay for that user</td><td>Users in India → Mumbai, users in the US → Virginia.</td></tr>
+      <tr><td>Failover</td><td>Primary while healthy, else secondary</td><td>Main site → backup "maintenance" page in S3.</td></tr>
+      <tr><td>Geolocation</td><td>Based on the user's country/continent</td><td>Legal content rules, language per country.</td></tr>
+      <tr><td>Geoproximity</td><td>Based on distance, with a "bias" to grow or shrink an area</td><td>Send more traffic to a bigger Region.</td></tr>
+      <tr><td>Multivalue answer</td><td>Up to 8 healthy records at random</td><td>Simple client-side load sharing with health checks.</td></tr>
+      <tr><td>IP-based</td><td>Based on the user's IP range (CIDR)</td><td>Send an ISP's users to a specific endpoint.</td></tr>
+    </table>
+
+    <div class="lab" data-lab="r53">
+      <div class="lh"><h4>Practice 8 · Private DNS and weighted routing inside a VPC</h4><span class="badge">≈ 25 min</span><span class="badge">No domain needed</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> create a private hosted zone <code>synnefo.internal</code>, give two servers names, and split traffic 70/30 with weighted records. A public zone needs a domain you've bought, so we use a private one. It's free if deleted within 12 hours, and private zone queries are free.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Launch two web servers in the <b>default VPC</b> (user data from Compute Practice 1): <code>web-a</code>, <code>web-b</code>. Their SG must allow HTTP 80 from <code>172.31.0.0/16</code> and SSH from My IP. Note both private IPs.</div></li>
+        <li><span class="n"></span><div>Route 53 → <span class="ui">Hosted zones → Create hosted zone</span>. Domain <code>synnefo.internal</code>. Type <b>Private hosted zone</b>. Region <b>ap-south-1</b>, VPC = the <b>default VPC</b> → Create.</div></li>
+        <li><span class="n"></span><div><span class="ui">Create record</span>: name <code>a</code>, type A, value = web-a's private IP, TTL 60 → Create. Do the same for <code>b</code> → web-b.</div></li>
+        <li><span class="n"></span><div>SSH into <code>web-a</code> and run <code>curl http://b.synnefo.internal</code>.<span class="check">You get web-b's page. Now try <code>curl http://b.synnefo.internal</code> from your laptop: it fails, because the zone is private to the VPC.</span></div></li>
+        <li><span class="n"></span><div>Weighted: <span class="ui">Create record</span> → name <code>app</code>, type A, value web-a's IP, TTL <b>1</b>, Routing policy <b>Weighted</b>, weight <b>70</b>, record ID <code>a-70</code>. Click <span class="ui">Add another record</span>: <code>app</code>, A, web-b's IP, TTL 1, Weighted, weight <b>30</b>, ID <code>b-30</code> → Create.</div></li>
+        <li><span class="n"></span><div>On <code>web-a</code>:
+<pre>for i in $(seq 20); do curl -s http://app.synnefo.internal; sleep 1.2; done | sort | uniq -c</pre><span class="check">Roughly 14 answers from web-a and 6 from web-b. It's random, so it's close to 70/30 rather than exact.</span></div></li>
+        <li class="sec">Clean up (within 12 hours = no charge)</li>
+        <li><span class="n"></span><div>Delete all records you created (you can't delete the NS and SOA records, and don't need to), then <span class="ui">Delete zone</span>. Terminate <code>web-a</code> and <code>web-b</code>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Point <code>example.com</code> (apex) to an ALB / CloudFront" → <b>Alias</b> record, not CNAME.</li>
+      <li>"Active-passive disaster recovery" → <b>failover</b> routing + health check. "Lowest latency for global users" → <b>latency</b> routing.</li>
+      <li>"Blue/green release, shift 10% traffic" → <b>weighted</b> routing.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ CLOUDFRONT ============ -->
+<section class="card" id="cloudfront" data-topic data-nav="Amazon CloudFront" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#8c4fff,#5a30b5)">CF</div><h2>Amazon CloudFront</h2><div class="sub">A content delivery network (CDN). Copies of your website's files are kept in hundreds of edge locations, so users get them from a place near them.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🥛</div><p><b>Like milk booths in every street.</b> The dairy farm (origin) is far away. Instead of every family driving to the farm, milk is kept at small booths near homes (edge locations). The first customer of the day waits for delivery, then everyone after gets it instantly. That is a cache <b>miss</b>, then cache <b>hits</b>.</p></div>
+    <h3>Main words</h3>
+    <table class="kv">
+      <tr><th>Word</th><th>Meaning</th></tr>
+      <tr><td>Origin</td><td>Where the real content lives: an S3 bucket, an ALB, an EC2, or any web server.</td></tr>
+      <tr><td>Distribution</td><td>Your CloudFront setup. It gets a name like <code>d1234abcd.cloudfront.net</code>.</td></tr>
+      <tr><td>Edge location</td><td>A CloudFront data centre near users that keeps cached copies.</td></tr>
+      <tr><td>Cache behavior / TTL</td><td>Rules per path: what to cache and for how long. To refresh early, create an <b>invalidation</b> (e.g. <code>/*</code>).</td></tr>
+      <tr><td>Origin Access Control (OAC)</td><td>Lets <b>only</b> CloudFront read a private S3 bucket. The bucket stays private. It replaces the older OAI.</td></tr>
+      <tr><td>Signed URL / signed cookie</td><td>Give a user temporary access to private content (paid videos, downloads).</td></tr>
+      <tr><td>Geo restriction</td><td>Allow or block whole countries.</td></tr>
+    </table>
+    <div class="alert info"><b>New pricing choice (since Nov 2025)</b>CloudFront now has <b>flat-rate plans</b> (Free $0, Pro $15, Business $200, Premium $1,000 per month) with no overage charges, alongside normal pay-as-you-go. When you create a distribution in the console you may be asked to pick a plan. For practice, choose the <b>Free</b> plan if offered.</div>
+
+    <div class="lab" data-lab="cf">
+      <div class="lh"><h4>Practice 9 · Private S3 website served through CloudFront (HTTPS)</h4><span class="badge">≈ 30 min</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> keep an S3 bucket fully private and still serve its <code>index.html</code> to the world over HTTPS through CloudFront with OAC.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>On your laptop make <code>index.html</code>: <code>&lt;h1&gt;Synnefo via CloudFront&lt;/h1&gt;</code>.</div></li>
+        <li><span class="n"></span><div>S3 → Create bucket <code>synnefo-cf-&lt;yourname&gt;-&lt;random&gt;</code>, Region Mumbai. Keep <b>Block all public access ON</b>. Upload <code>index.html</code>.</div></li>
+        <li><span class="n"></span><div>Open the object's <b>Object URL</b> in a browser.<span class="check"><code>AccessDenied</code>. Good: the bucket is private.</span></div></li>
+        <li><span class="n"></span><div>CloudFront → <span class="ui">Create distribution</span>. If asked for a pricing plan, choose <b>Free</b>. Origin: choose your bucket from the list (the S3 REST endpoint, <b>not</b> a website endpoint). Origin access: <b>Origin access control settings (recommended)</b> → <span class="ui">Create new OAC</span> with defaults. If the console offers to <b>update the bucket policy</b> automatically, allow it.</div></li>
+        <li><span class="n"></span><div>Viewer protocol policy: <b>Redirect HTTP to HTTPS</b>. Web Application Firewall: <b>do not enable</b> for this lab. Default root object: <code>index.html</code> → <span class="ui">Create distribution</span>.</div></li>
+        <li><span class="n"></span><div>If a yellow banner says the bucket policy must be updated, click <span class="ui">Copy policy</span> → open the bucket → <span class="ui">Permissions → Bucket policy → Edit</span> → paste → Save. The policy allows <code>cloudfront.amazonaws.com</code> to <code>s3:GetObject</code> only when the request comes from <b>your</b> distribution (<code>AWS:SourceArn</code>).</div></li>
+        <li><span class="n"></span><div>Wait until <b>Last modified</b> shows a date (deploying takes a few minutes). Open <code>https://&lt;distribution&gt;.cloudfront.net</code>.<span class="check">Your page loads over HTTPS. The S3 Object URL is still AccessDenied.</span></div></li>
+        <li><span class="n"></span><div>Check caching: run <code>curl -sI https://&lt;distribution&gt;.cloudfront.net | grep -i x-cache</code> twice.<span class="check">First "Miss from cloudfront", then "Hit from cloudfront".</span></div></li>
+        <li><span class="n"></span><div>Change <code>index.html</code>, upload it again, and refresh.<span class="check">You still see the old page (cached). Create an <span class="ui">Invalidation</span> for <code>/*</code> and refresh again to see the new page.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Select the distribution → <span class="ui">Disable</span> → wait until deployed → <span class="ui">Delete</span>. (If you subscribed it to a pricing plan, the console may ask you to cancel the plan first.) Empty and delete the bucket. Delete the OAC under <span class="ui">Origin access</span>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Serve static content globally with low latency, keep S3 private" → <b>CloudFront + OAC</b>.</li>
+      <li>"Paid users only for a set time" → <b>signed URLs/cookies</b>. "Block some countries" → <b>geo restriction</b>.</li>
+      <li>"Speed up dynamic, non-cacheable TCP/UDP traffic with static IPs" → <b>AWS Global Accelerator</b>, not CloudFront.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ CHOOSE + CLEANUP ============ -->
+<section class="card" id="choose-net" data-topic data-nav="Which one should I use?">
+  <header><div class="svcico" style="background:#0972d3">?</div><h2>Which networking service should I use?</h2></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>If the question says…</th><th>Choose</th></tr>
+      <tr><td>Private servers need outbound internet only</td><td>NAT gateway</td></tr>
+      <tr><td>Block a specific IP for a whole subnet</td><td>NACL deny rule</td></tr>
+      <tr><td>Reach S3/DynamoDB privately, free</td><td>Gateway endpoint</td></tr>
+      <tr><td>Reach other AWS services or a SaaS privately</td><td>Interface endpoint (PrivateLink)</td></tr>
+      <tr><td>Two VPCs talk privately</td><td>VPC peering</td></tr>
+      <tr><td>Many VPCs + VPN + DX through one hub</td><td>Transit Gateway</td></tr>
+      <tr><td>Office ↔ VPC quickly over the internet, encrypted</td><td>Site-to-Site VPN</td></tr>
+      <tr><td>Dedicated private line, consistent bandwidth</td><td>Direct Connect</td></tr>
+      <tr><td>HTTP routing by path/host</td><td>ALB</td></tr>
+      <tr><td>Static IP, TCP/UDP, ultra-low latency</td><td>NLB</td></tr>
+      <tr><td>Global users, cache static content</td><td>CloudFront</td></tr>
+      <tr><td>DNS, failover, latency-based routing</td><td>Route 53</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="cleanup-net" data-topic data-nav="Clean-up checklist">
+  <header><div class="svcico" style="background:#d91515">$</div><h2>Networking clean-up checklist</h2><div class="sub">Networking items cost money even when no server is running. Check these in Mumbai.</div></header>
+  <div class="body">
+    <div class="lab" data-lab="clean">
+      <div class="lh"><h4>Nothing left running</h4><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>VPC → NAT gateways: none (or all "Deleted").</div></li>
+        <li><span class="n"></span><div>EC2 → Elastic IPs: empty.</div></li>
+        <li><span class="n"></span><div>VPC → Transit gateways and their attachments: none.</div></li>
+        <li><span class="n"></span><div>VPC → Endpoints: no interface endpoints left.</div></li>
+        <li><span class="n"></span><div>EC2 → Load Balancers: none. Target groups: none.</div></li>
+        <li><span class="n"></span><div>Route 53 → Hosted zones: none you created for practice.</div></li>
+        <li><span class="n"></span><div>CloudFront → Distributions: none (or disabled and deleted).</div></li>
+        <li><span class="n"></span><div>EC2 → Instances: none running. Finally delete <code>lab-vpc</code> (deleting a VPC also removes its subnets, route tables and IGW once nothing else uses them).</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<div class="pn"><a href="compute.html"><small>← Previous group</small><b>Compute</b></a><a class="nx" href="cost.html"><small>Next group →</small><b>AWS Cost Management</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 2: Networking &amp; Content Delivery</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

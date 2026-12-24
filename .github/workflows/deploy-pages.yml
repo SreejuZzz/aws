@@ -1,0 +1,73 @@
+# Publishes the AWS SAA-C03 notes (the site/ folder) to GitHub Pages.
+# Runs on every push to main that changes the site or this workflow,
+# and can also be started by hand from the Actions tab.
+name: Deploy notes to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+# Least privilege: read the code, write to Pages, prove identity to Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push cancels an older queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Check links and package site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Check every local link and asset exists
+        shell: python
+        run: |
+          import pathlib, re, sys
+          root = pathlib.Path("site")
+          missing = []
+          for page in sorted(root.glob("*.html")):
+              html = page.read_text(encoding="utf-8")
+              ids = set(re.findall(r'\bid="([^"]+)"', html))
+              for ref in re.findall(r'(?:href|src)="([^"]+)"', html):
+                  if ref.startswith(("http://", "https://", "mailto:", "data:")):
+                      continue
+                  path, _, anchor = ref.partition("#")
+                  if path and not (root / path).exists():
+                      missing.append(f"{page.name}: missing file {path}")
+                  elif not path and anchor and anchor not in ids:
+                      missing.append(f"{page.name}: missing anchor #{anchor}")
+          if missing:
+              print("\n".join(missing))
+              sys.exit(f"{len(missing)} broken link(s)")
+          print(f"All links OK in {len(list(root.glob('*.html')))} pages")
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload site folder
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

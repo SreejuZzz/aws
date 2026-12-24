@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="storage">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html" class="cur"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 5 of 13</b> › Storage</div>
+<section class="hero">
+  <h1>Storage</h1>
+  <p>Where data lives: object, block and file storage, archives, backups and hybrid storage.</p>
+  <div class="meta"><span>7 syllabus topics</span><span>5 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="types" data-topic data-nav="Object vs block vs file">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#7aa116,#3f6b0f)">≡</div><h2>Three kinds of storage (read first)</h2><div class="sub">Almost every storage question starts with: is it object, block or file storage?</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th></th><th>Object (S3)</th><th>Block (EBS)</th><th>File (EFS / FSx)</th></tr>
+      <tr><td><b>Think of it as</b></td><td>A huge locker room: each item has a label (key), no folders really</td><td>A hard disk plugged into one computer</td><td>A shared network drive many computers open at once</td></tr>
+      <tr><td><b>Access</b></td><td>HTTP API (GET/PUT) from anywhere</td><td>Formatted and mounted by one instance's OS</td><td>Mounted over NFS or SMB by many machines</td></tr>
+      <tr><td><b>Change part of a file?</b></td><td>No, you replace the whole object</td><td>Yes, any block</td><td>Yes</td></tr>
+      <tr><td><b>Scope</b></td><td>Regional, unlimited</td><td>One AZ, one instance (mostly)</td><td>Regional (EFS) / per file system</td></tr>
+      <tr><td><b>Use for</b></td><td>Backups, images, videos, logs, data lakes, static websites</td><td>OS disk, databases on EC2</td><td>Shared web content, home directories, CMS uploads</td></tr>
+    </table>
+    <div class="alert warn"><b>Correction to the class slides (slide 19)</b>The slide says EFS is "traditional object type storage". That's wrong: EFS is <b>file</b> storage (NFS) with directories and sub-directories. S3 is the object storage.</div>
+  </div>
+</section>
+
+<section class="card" id="s3" data-topic data-nav="Amazon S3" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#7aa116,#3f6b0f)">S3</div><h2>Amazon S3 (Simple Storage Service)</h2><div class="sub">Store any number of files (objects) in buckets. Designed for 99.999999999% (11 nines) durability.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">📦</div><p><b>An infinite warehouse with labelled boxes.</b> The warehouse is the <b>bucket</b>. Each box is an <b>object</b> with a label (the <b>key</b>, like <code>2026/photos/cat.jpg</code>). The slashes only look like folders: the console shows them as folders to help you.</p></div>
+    <h3>Basics students ask about</h3>
+    <table class="kv">
+      <tr><th>Point</th><th>Answer</th></tr>
+      <tr><td>Bucket name</td><td>Must be unique across <b>all</b> AWS accounts worldwide (in the shared namespace), 3–63 characters, lowercase, numbers, hyphens, dots.</td></tr>
+      <tr><td>Region</td><td>A bucket lives in one Region you choose. Data doesn't leave it unless you replicate it.</td></tr>
+      <tr><td>Object size</td><td>0 bytes up to <b>50 TB</b> (raised from 5 TB in Dec 2025). One PUT can upload up to 5 GB; bigger needs <b>multipart upload</b> (recommended from about 100 MB).</td></tr>
+      <tr><td>Consistency</td><td>Strong read-after-write: after a successful upload, the next read gets the new data.</td></tr>
+      <tr><td>Default security</td><td>New buckets: <b>Block Public Access ON</b>, ACLs disabled (bucket owner owns everything), and <b>SSE-S3 encryption</b> on every object.</td></tr>
+    </table>
+    <h3>Storage classes</h3>
+    <table class="cmp">
+      <tr><th>Class</th><th>For</th><th>Retrieval</th><th>Min. days charged</th></tr>
+      <tr><td>S3 Standard</td><td>Frequently used data</td><td>Milliseconds</td><td>–</td></tr>
+      <tr><td>S3 Intelligent-Tiering</td><td>Unknown or changing access; AWS moves objects between tiers automatically</td><td>Milliseconds (archive tiers optional)</td><td>–</td></tr>
+      <tr><td>S3 Express One Zone</td><td>Very fast, single-AZ, directory buckets</td><td>Single-digit ms</td><td>–</td></tr>
+      <tr><td>S3 Standard-IA</td><td>Infrequent but needs fast access</td><td>Milliseconds (retrieval fee)</td><td>30</td></tr>
+      <tr><td>S3 One Zone-IA</td><td>Infrequent, can be recreated (only one AZ)</td><td>Milliseconds (retrieval fee)</td><td>30</td></tr>
+      <tr><td>S3 Glacier Instant Retrieval</td><td>Archive opened about once a quarter</td><td>Milliseconds</td><td>90</td></tr>
+      <tr><td>S3 Glacier Flexible Retrieval</td><td>Archive, minutes–hours is fine</td><td>Expedited 1–5 min · Standard 3–5 h · Bulk 5–12 h</td><td>90</td></tr>
+      <tr><td>S3 Glacier Deep Archive</td><td>Long-term, rarely opened (compliance)</td><td>Standard within 12 h · Bulk within 48 h</td><td>180</td></tr>
+    </table>
+    <h3>Features you must know</h3>
+    <div class="tiles">
+      <div class="tile"><span class="k">VERSIONING</span><b>Keep every version</b><span>Overwrites and deletes keep old versions. A delete just adds a "delete marker". Can be suspended, not removed.</span></div>
+      <div class="tile"><span class="k">LIFECYCLE</span><b>Move or delete automatically</b><span>"After 30 days → Standard-IA, after 90 → Glacier, after 365 → delete."</span></div>
+      <div class="tile"><span class="k">REPLICATION</span><b>CRR / SRR</b><span>Copy new objects to another bucket in another Region (CRR) or the same Region (SRR). Needs versioning on both.</span></div>
+      <div class="tile"><span class="k">ENCRYPTION</span><b>SSE-S3 / SSE-KMS / DSSE-KMS / SSE-C</b><span>SSE-S3 is the default. SSE-KMS gives key control and audit (see Security notes).</span></div>
+      <div class="tile"><span class="k">ACCESS</span><b>Bucket policy</b><span>JSON policy on the bucket. With IAM, decides who can do what.</span></div>
+      <div class="tile"><span class="k">SHARING</span><b>Presigned URL</b><span>A link that works for a limited time, signed with your credentials.</span></div>
+      <div class="tile"><span class="k">EVENTS</span><b>Event notifications</b><span>"When a .jpg is uploaded, trigger Lambda / SQS / SNS / EventBridge."</span></div>
+      <div class="tile"><span class="k">WORM</span><b>Object Lock</b><span>Write once, read many: nobody (in compliance mode, not even root) can delete before the date.</span></div>
+      <div class="tile"><span class="k">SPEED</span><b>Transfer Acceleration</b><span>Upload through CloudFront edge locations for far-away users.</span></div>
+    </div>
+
+    <div class="lab" data-lab="s3">
+      <div class="lh"><h4>Practice 1 · Static website, versioning, lifecycle and a presigned URL</h4><span class="badge">≈ 40 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li class="sec">Static website (public on purpose)</li>
+        <li><span class="n"></span><div>Create bucket <code>synnefo-site-&lt;yourname&gt;</code> (Mumbai). Untick <b>Block all public access</b> and tick the acknowledgement (only for this website bucket).</div></li>
+        <li><span class="n"></span><div>Upload <code>index.html</code> (<code>&lt;h1&gt;Hello from S3&lt;/h1&gt;</code>) and <code>error.html</code>. <span class="ui">Properties → Static website hosting → Edit → Enable</span>, index <code>index.html</code>, error <code>error.html</code> → Save. Copy the <b>Bucket website endpoint</b>.</div></li>
+        <li><span class="n"></span><div>Open the endpoint.<span class="check"><b>403 Forbidden</b>. Hosting is on, but nobody is allowed to read yet.</span></div></li>
+        <li><span class="n"></span><div><span class="ui">Permissions → Bucket policy → Edit</span>:
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "PublicReadForWebsite",
+    "Effect": "Allow",
+    "Principal": "*",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::synnefo-site-&lt;yourname&gt;/*"
+  }]
+}</pre><span class="check">The endpoint now shows your page. <code>/nothing.html</code> shows <code>error.html</code>. (Website endpoints are HTTP only. For HTTPS, use CloudFront as in the Networking notes.)</span></div></li>
+        <li class="sec">Versioning</li>
+        <li><span class="n"></span><div><span class="ui">Properties → Bucket Versioning → Enable</span>. Change <code>index.html</code> to say "Version 2" and upload it again.</div></li>
+        <li><span class="n"></span><div>In the Objects tab turn on <b>Show versions</b>.<span class="check">Two versions of <code>index.html</code>. Delete the object (with versions hidden): a <b>delete marker</b> appears and the site shows the error page. Delete the delete marker: the site is back. That's how versioning saves you from accidents.</span></div></li>
+        <li class="sec">Lifecycle</li>
+        <li><span class="n"></span><div><span class="ui">Management → Create lifecycle rule</span> → name <code>archive-old</code>, apply to all objects → actions: <b>Transition current versions</b> to Standard-IA after 30 days and Glacier Flexible Retrieval after 90 days; <b>Permanently delete noncurrent versions</b> after 30 days → Create.<span class="check">The rule's timeline diagram shows each step. (Nothing happens today; AWS runs lifecycle in the background.)</span></div></li>
+        <li class="sec">Presigned URL from CloudShell</li>
+        <li><span class="n"></span><div>Create a <b>private</b> bucket <code>synnefo-private-&lt;yourname&gt;</code> and upload <code>notes.pdf</code> (any file). In CloudShell:
+<pre>aws s3 presign s3://synnefo-private-&lt;yourname&gt;/notes.pdf --expires-in 120</pre><span class="check">The long URL downloads the file in any browser. Try again after 2 minutes: <code>AccessDenied</code> / Request has expired.</span></div></li>
+        <li><span class="n"></span><div>CLI basics while you're there:
+<pre>aws s3 ls
+aws s3 cp notes.pdf s3://synnefo-private-&lt;yourname&gt;/docs/
+aws s3 sync . s3://synnefo-private-&lt;yourname&gt;/backup/ --exclude "*" --include "*.txt"
+aws s3 rm s3://synnefo-private-&lt;yourname&gt;/docs/notes.pdf</pre></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>For each bucket: select it → <span class="ui">Empty</span> (this removes all versions) → <span class="ui">Delete</span>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Unknown access pattern, minimise cost without retrieval surprises" → <b>Intelligent-Tiering</b>. "Rarely read, keep 7 years, cheapest" → <b>Glacier Deep Archive</b>.</li>
+      <li>"Protect against accidental deletes" → <b>Versioning</b> (+ MFA Delete). "Can't be deleted for 5 years by anyone" → <b>Object Lock compliance mode</b>.</li>
+      <li>"Let a user download one private file for 10 minutes" → <b>presigned URL</b>.</li>
+      <li>"Disaster recovery copy in another Region" → <b>Cross-Region Replication</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="glacier" data-topic data-nav="S3 Glacier" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#7aa116,#3f6b0f)">GLA</div><h2>Amazon S3 Glacier storage classes</h2><div class="sub">The cheapest S3 storage, for archives. You store objects in a normal S3 bucket and choose a Glacier storage class.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🧊</div><p><b>Cold storage in a godown far away.</b> Very cheap rent, but for Flexible Retrieval and Deep Archive you must place a "fetch request" and wait hours before you can open the box.</p></div>
+    <ul class="clean">
+      <li>Three classes: <b>Instant Retrieval</b> (ms), <b>Flexible Retrieval</b> (minutes–hours), <b>Deep Archive</b> (hours). See the table in S3 above.</li>
+      <li>For Flexible Retrieval and Deep Archive, you must <b>restore</b> an object first. S3 makes a temporary readable copy for the number of days you ask.</li>
+      <li>Objects usually get there through a <b>lifecycle rule</b>, or you upload directly with that storage class.</li>
+      <li>Minimum storage charge: 90 days (Instant, Flexible) or 180 days (Deep Archive). Deleting earlier still charges the minimum.</li>
+    </ul>
+    <div class="alert info"><b>"Glacier" vaults are a different, old service</b>The original standalone <b>Amazon Glacier</b> (vaults and archives with its own API) stopped accepting new customers on <b>15 Dec 2025</b>. Use the <b>S3 Glacier storage classes</b> instead. If an old exam question mentions "Vault Lock", it means that legacy service.</div>
+    <div class="lab" data-lab="glacier">
+      <div class="lh"><h4>Practice 2 · Archive an object and restore it</h4><span class="badge">≈ 15 min (+ wait)</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create bucket <code>synnefo-archive-&lt;yourname&gt;</code>. <span class="ui">Upload</span> a small file → expand <b>Properties</b> → Storage class <b>Glacier Flexible Retrieval</b> → Upload.</div></li>
+        <li><span class="n"></span><div>Select the object → <span class="ui">Download</span>.<span class="check">Not allowed: "the object is archived". You must restore it first.</span></div></li>
+        <li><span class="n"></span><div><span class="ui">Actions → Initiate restore</span> → days <b>1</b> → retrieval tier <b>Standard</b> (takes 3–5 hours) → Initiate.<span class="check">Object shows "Restoration in progress". Come back later: "Restoration complete" with an expiry date, and Download works.</span></div></li>
+        <li><span class="n"></span><div>Clean up: empty and delete the bucket. (You still pay the 90-day minimum for that small file, a fraction of a cent.)</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="ebs" data-topic data-nav="Amazon EBS" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#7aa116,#3f6b0f)">EBS</div><h2>Amazon EBS (Elastic Block Store)</h2><div class="sub">Network hard disks for EC2. They keep data when the instance stops, and live in one Availability Zone.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>Type</th><th>Kind</th><th>Limits (per volume)</th><th>Use for</th></tr>
+      <tr><td><b>gp3</b> (default)</td><td>SSD, general purpose</td><td>1 GiB–64 TiB · 3,000 IOPS + 125 MiB/s included, up to 80,000 IOPS and 2,000 MiB/s (paid extra)</td><td>Boot disks, most apps, dev/test</td></tr>
+      <tr><td><b>gp2</b> (older)</td><td>SSD</td><td>IOPS grow with size (3 per GiB, burst)</td><td>Old volumes; move to gp3, it's cheaper</td></tr>
+      <tr><td><b>io2 Block Express</b></td><td>SSD, provisioned IOPS</td><td>Up to 64 TiB, 256,000 IOPS, 4,000 MiB/s, sub-ms latency · Multi-Attach</td><td>Big critical databases (Oracle, SAP HANA, SQL Server)</td></tr>
+      <tr><td><b>st1</b></td><td>HDD, throughput</td><td>Up to 500 MiB/s · can't boot</td><td>Big sequential data: logs, Kafka, data warehouse</td></tr>
+      <tr><td><b>sc1</b></td><td>HDD, cold</td><td>Lowest cost · can't boot</td><td>Rarely read big data</td></tr>
+    </table>
+    <ul class="clean">
+      <li><b>One AZ:</b> a volume can attach only to instances in its own AZ. To move it, take a <b>snapshot</b> and create a new volume in another AZ (or Region, after copying the snapshot).</li>
+      <li><b>Snapshots</b> are stored in S3 (managed by AWS) and are <b>incremental</b>: only changed blocks are saved after the first one.</li>
+      <li><b>Elastic Volumes:</b> grow size or change type/IOPS while attached, then extend the file system inside the OS.</li>
+      <li><b>Encryption</b> with KMS: you can turn on "encrypt new volumes by default" per Region.</li>
+      <li><b>Instance store</b> is different: a free, very fast disk physically on the host, and its data is <b>lost</b> on stop/terminate.</li>
+    </ul>
+    <div class="lab" data-lab="ebs">
+      <div class="lh"><h4>Practice 3 · Add a disk, then move its data to another AZ</h4><span class="badge">≈ 30 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Launch <code>disk-lab</code> (AL2023, t3.micro) in <b>ap-south-1a</b>. EC2 → <span class="ui">Volumes → Create volume</span> → gp3, <b>2 GiB</b>, AZ <b>ap-south-1a</b> → Create.</div></li>
+        <li><span class="n"></span><div>Select the volume → <span class="ui">Actions → Attach volume</span> → <code>disk-lab</code> → device name as suggested → Attach.</div></li>
+        <li><span class="n"></span><div>SSH in and prepare the disk:
+<pre>lsblk                                   <span class="c"># the new 2G disk is e.g. nvme1n1 (no partitions)</span>
+sudo mkfs -t xfs /dev/nvme1n1           <span class="c"># format ONLY the new empty disk</span>
+sudo mkdir /data
+sudo mount /dev/nvme1n1 /data
+echo "important data $(date)" | sudo tee /data/file.txt
+df -h /data</pre><span class="check"><code>df</code> shows about 2 GB mounted on <code>/data</code>.</span></div></li>
+        <li><span class="n"></span><div>Volume → <span class="ui">Actions → Create snapshot</span> → description <code>data-snap</code>. Wait until <b>Completed</b>.</div></li>
+        <li><span class="n"></span><div><span class="ui">Snapshots</span> → select → <span class="ui">Create volume from snapshot</span> → AZ <b>ap-south-1b</b>. Launch a second instance <code>disk-lab-b</code> in <b>ap-south-1b</b> and attach this new volume.</div></li>
+        <li><span class="n"></span><div>On <code>disk-lab-b</code>: <code>lsblk</code>, then <code>sudo mkdir /data &amp;&amp; sudo mount /dev/nvme1n1 /data &amp;&amp; cat /data/file.txt</code> (don't format it!).<span class="check">The same "important data" line. Your data crossed AZs through a snapshot.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Terminate both instances. Delete both 2 GiB volumes (extra volumes are <b>not</b> deleted on terminate by default) and the snapshot.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Highest IOPS for a database on EC2" → <b>io2 Block Express</b>. "Cheapest SSD with set IOPS" → <b>gp3</b>. "Big sequential reads, cheap" → <b>st1</b>.</li>
+      <li>"Move a volume to another AZ/Region" → <b>snapshot</b> (copy snapshot for Region).</li>
+      <li>"Automate snapshot schedules" → <b>Amazon Data Lifecycle Manager</b> or <b>AWS Backup</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="efs" data-topic data-nav="Amazon EFS" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#7aa116,#3f6b0f)">EFS</div><h2>Amazon EFS (Elastic File System)</h2><div class="sub">A shared NFS file system for Linux that many instances in many AZs can mount at the same time. It grows and shrinks by itself.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🗂️</div><p><b>A shared office cupboard.</b> Everyone on every floor (AZ) can open it, put files in and take files out at the same time. You never buy a bigger cupboard: it stretches as you add files.</p></div>
+    <table class="kv">
+      <tr><th>Point</th><th>Answer</th></tr>
+      <tr><td>Protocol / OS</td><td>NFS v4. <b>Linux only</b> (for Windows shares use FSx for Windows).</td></tr>
+      <tr><td>Speed vs others</td><td>Higher latency than EBS (network file system), but shared. Lower latency than S3 for file operations.</td></tr>
+      <tr><td>Storage classes</td><td>Standard, Infrequent Access, Archive (lifecycle moves files automatically). One Zone versions are cheaper.</td></tr>
+      <tr><td>Throughput mode</td><td><b>Elastic</b> (default, pay for what you use), Provisioned, Bursting.</td></tr>
+      <tr><td>Network</td><td>One <b>mount target</b> (an ENI) per AZ. Its security group must allow <b>NFS TCP 2049</b> from your instances.</td></tr>
+      <tr><td>Pricing</td><td>Per GB stored per month (no fixed size to buy).</td></tr>
+    </table>
+    <div class="lab" data-lab="efs">
+      <div class="lh"><h4>Practice 4 · One file system shared by three servers</h4><span class="badge">≈ 30 min</span><span class="badge deck">From your slides: EFS</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create SG <code>efs-sg</code> (default VPC): inbound <b>NFS (2049)</b> from source = the SG your instances will use (e.g. <code>web-sg</code>).</div></li>
+        <li><span class="n"></span><div>EFS → <span class="ui">Create file system → Customize</span> → name <code>shared-efs</code>, Regional → Next → in <b>every</b> mount target replace the default SG with <code>efs-sg</code> → Next → Create. Note the file system ID <code>fs-…</code>.</div></li>
+        <li><span class="n"></span><div>Launch three instances <code>efs-1</code>, <code>efs-2</code>, <code>efs-3</code> in <b>different AZs</b> (1a, 1b, 1c) with SG <code>web-sg</code>.</div></li>
+        <li><span class="n"></span><div>On <b>each</b> instance:
+<pre>sudo dnf install -y amazon-efs-utils
+sudo mkdir -p /mnt/efs
+sudo mount -t efs -o tls fs-XXXXXXXX:/ /mnt/efs     <span class="c"># your file system ID</span>
+df -h /mnt/efs</pre><span class="check"><code>df</code> shows a huge size (8.0E): EFS has no fixed size.</span></div></li>
+        <li><span class="n"></span><div>On <code>efs-1</code>: <code>echo "written by efs-1 in $(hostname)" | sudo tee /mnt/efs/hello.txt</code>. On <code>efs-2</code> and <code>efs-3</code>: <code>cat /mnt/efs/hello.txt</code>, then append a line each with <code>tee -a</code>.<span class="check">All three see each other's lines immediately. Shared storage across AZs.</span></div></li>
+        <li><span class="n"></span><div>Optional, mount on boot: add <code>fs-XXXXXXXX:/ /mnt/efs efs _netdev,tls 0 0</code> to <code>/etc/fstab</code>, then <code>sudo umount /mnt/efs &amp;&amp; sudo mount -a</code>.</div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Terminate the three instances. Delete the file system (type its ID to confirm). Delete <code>efs-sg</code>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Many Linux instances across AZs need the same files" → <b>EFS</b>. "Windows file share with AD" → <b>FSx for Windows</b>.</li>
+      <li>"Lower EFS cost for files not used for weeks" → <b>EFS lifecycle</b> to IA/Archive.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="fsx" data-topic data-nav="Amazon FSx" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#7aa116,#3f6b0f)">FSx</div><h2>Amazon FSx (all four types)</h2><div class="sub">Fully managed file systems built on popular commercial or open-source file systems.</div></header>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>Type</th><th>Protocol</th><th>Choose it when the question says…</th></tr>
+      <tr><td><b>FSx for Windows File Server</b></td><td>SMB, NTFS, Active Directory, DFS</td><td>"Windows file shares", "home folders for Windows users", "lift and shift a Windows file server".</td></tr>
+      <tr><td><b>FSx for Lustre</b></td><td>Lustre (Linux, POSIX)</td><td>"HPC", "machine learning training", "sub-millisecond, hundreds of GB/s", "process data from S3" (it can link to an S3 bucket).</td></tr>
+      <tr><td><b>FSx for NetApp ONTAP</b></td><td>NFS, SMB and iSCSI together</td><td>"Already use NetApp", "multi-protocol", "snapshots, cloning, SnapMirror", "Windows + Linux + macOS clients".</td></tr>
+      <tr><td><b>FSx for OpenZFS</b></td><td>NFS (Linux, macOS)</td><td>"Move an existing ZFS file server", "very low latency NFS with snapshots".</td></tr>
+    </table>
+    <ul class="clean">
+      <li>Deployment: <b>Single-AZ</b> (cheaper) or <b>Multi-AZ</b> (standby in another AZ, automatic failover), depending on the type.</li>
+      <li>Backups are automatic and can be managed by AWS Backup.</li>
+    </ul>
+    <div class="alert warn"><b>No hands-on practice</b>FSx file systems have a minimum size and hourly cost, and Windows needs Active Directory. Learn to recognise each type for the exam.</div>
+  </div>
+</section>
+
+<section class="card" id="sgw" data-topic data-nav="AWS Storage Gateway" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#7aa116,#3f6b0f)">SGW</div><h2>AWS Storage Gateway</h2><div class="sub">A virtual machine in your own data centre that lets your local servers use AWS storage as if it were local, with a local cache for speed. "Hybrid storage."</div></header>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 860 170" role="img" aria-label="Storage Gateway in data centre to AWS">
+        <defs><marker id="g1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#414d5c"/></marker></defs>
+        <rect x="10" y="20" width="380" height="130" rx="12" fill="#f4f4f4" stroke="#d1d5db"/><text x="26" y="42" font-size="12.5" font-weight="700" fill="#5f6b7a">Your data centre</text>
+        <g font-size="12.5" font-weight="700" text-anchor="middle">
+          <rect x="30" y="60" width="140" height="70" rx="10" fill="#fff" stroke="#d1d5db"/><text x="100" y="92">App servers</text><text x="100" y="110" font-weight="400" font-size="11">NFS / SMB / iSCSI</text>
+          <rect x="220" y="60" width="150" height="70" rx="10" fill="#e8f3d8" stroke="#7aa116" stroke-width="2"/><text x="295" y="88">Storage Gateway</text><text x="295" y="106" font-weight="400" font-size="11">VM + local cache</text>
+          <rect x="520" y="30" width="150" height="46" rx="10" fill="#e8f3d8" stroke="#7aa116"/><text x="595" y="58">Amazon S3</text>
+          <rect x="520" y="94" width="150" height="46" rx="10" fill="#e8f3d8" stroke="#7aa116"/><text x="595" y="122">EBS snapshots</text>
+          <rect x="700" y="62" width="150" height="46" rx="10" fill="#e8f3d8" stroke="#7aa116"/><text x="775" y="90">S3 Glacier</text>
+        </g>
+        <g stroke="#414d5c" stroke-width="1.6" fill="none" marker-end="url(#g1)"><path d="M170 95 L218 95"/><path d="M370 85 L518 55"/><path d="M370 105 L518 117"/><path d="M670 60 L698 78"/></g>
+        <text x="445" y="160" font-size="11.5" text-anchor="middle" fill="#414d5c">over internet, VPN or Direct Connect</text>
+      </svg>
+    </figure>
+    <table class="cmp">
+      <tr><th>Gateway type</th><th>Local side sees</th><th>Stored in AWS as</th><th>Typical use</th></tr>
+      <tr><td><b>Amazon S3 File Gateway</b></td><td>NFS or SMB file share</td><td>Objects in S3 (one file = one object)</td><td>Back up files to S3, feed on-prem files into S3 data lakes</td></tr>
+      <tr><td><b>Volume Gateway – Cached</b></td><td>iSCSI disks</td><td>Data in S3, hot data cached locally</td><td>Expand local storage into AWS</td></tr>
+      <tr><td><b>Volume Gateway – Stored</b></td><td>iSCSI disks</td><td>All data local, async backups to AWS as EBS snapshots</td><td>Keep low latency for all data, back up to cloud</td></tr>
+      <tr><td><b>Tape Gateway</b></td><td>A virtual tape library (VTL) for backup software</td><td>Virtual tapes in S3 → archived to Glacier / Deep Archive</td><td>Replace physical tapes without changing backup software</td></tr>
+    </table>
+    <div class="alert info"><b>FSx File Gateway</b>Amazon FSx File Gateway is no longer available to new customers (since 28 Oct 2024). Existing users can keep using it.</div>
+    <div class="alert warn"><b>No hands-on practice</b>A gateway needs a VM on VMware/Hyper-V/KVM or a fairly large EC2 instance with extra cache disks. Learn the four types for the exam.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Replace tape backups, keep the backup software" → <b>Tape Gateway</b>. "On-prem apps write files that end up in S3" → <b>S3 File Gateway</b>. "One-time huge move of data" → <b>DataSync</b>, not Storage Gateway. (Snowball Edge devices are no longer offered to new customers since 7 Nov 2025; older exam questions may still name them for offline transfers.)</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="backup" data-topic data-nav="AWS Backup" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#7aa116,#3f6b0f)">BKP</div><h2>AWS Backup</h2><div class="sub">One place to schedule, keep and restore backups for many AWS services, across Regions and accounts.</div></header>
+  <div class="body">
+    <ul class="clean">
+      <li><b>Supports:</b> EC2, EBS, RDS, Aurora, DynamoDB, EFS, FSx, S3, Storage Gateway volumes, DocumentDB, Neptune, Redshift and more.</li>
+      <li><b>Backup plan:</b> schedule (e.g. daily at 01:00), retention (e.g. 35 days), lifecycle to cold storage, and copy to another Region/account.</li>
+      <li><b>Resource assignment:</b> by tag (e.g. every resource with <code>backup=daily</code>) or by resource ID.</li>
+      <li><b>Backup vault:</b> where recovery points are stored, encrypted with KMS. <b>Vault Lock</b> makes backups undeletable (protection against ransomware or a rogue admin).</li>
+      <li><b>Audit Manager / reports</b> prove your backups follow policy.</li>
+    </ul>
+    <div class="lab" data-lab="backup">
+      <div class="lh"><h4>Practice 5 · Tag-based daily backup and a restore</h4><span class="badge">≈ 25 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Launch a t3.micro <code>backup-me</code> with tag <code>backup = daily</code>.</div></li>
+        <li><span class="n"></span><div>AWS Backup → <span class="ui">Backup plans → Create backup plan</span> → <b>Start with a template</b> → <b>Daily-35day-Retention</b> → name <code>daily-plan</code> → Create.</div></li>
+        <li><span class="n"></span><div>In the plan → <span class="ui">Assign resources</span> → name <code>by-tag</code>, IAM role <b>Default role</b>, resource selection: <b>Include specific resource types</b> → EC2 (or all) → Refine with tags: key <code>backup</code>, value <code>daily</code> → Assign.</div></li>
+        <li><span class="n"></span><div>Don't wait for tomorrow: <span class="ui">Protected resources → Create on-demand backup</span> → EC2 → <code>backup-me</code> → retention 1 day → Create. Watch <span class="ui">Jobs</span> until <b>Completed</b>.<span class="check">A recovery point (an AMI + EBS snapshot) appears in the <b>Default</b> vault.</span></div></li>
+        <li><span class="n"></span><div>Select the recovery point → <span class="ui">Restore</span> → keep the defaults (new instance) → Restore.<span class="check">A new instance launches from the backup. That's a tested restore, the only kind of backup that really counts.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Terminate both instances. In the vault, delete the recovery point. Delete <code>daily-plan</code> (remove the resource assignment first). Check EC2 AMIs and Snapshots for leftovers.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Centrally manage and audit backups for RDS, EFS, DynamoDB and EC2 across accounts" → <b>AWS Backup</b> (with Organizations backup policies). "Backups nobody can delete" → <b>Backup Vault Lock</b>.</li></ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="security.html"><small>← Previous group</small><b>Security, Identity &amp; Compliance</b></a><a class="nx" href="database.html"><small>Next group →</small><b>Database</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 5: Storage</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

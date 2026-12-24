@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serverless · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="serverless">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html" class="cur"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 10 of 13</b> › Serverless</div>
+<section class="hero">
+  <h1>Serverless</h1>
+  <p>Run code without servers: you upload a function, AWS runs it when something happens.</p>
+  <div class="meta"><span>1 syllabus topics</span><span>2 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<section class="card" id="what-serverless" data-topic data-nav="What 'serverless' means">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#ed7100,#c8511b)">λ</div><h2>What "serverless" really means</h2><div class="sub">There are still servers, but they're AWS's problem, not yours.</div></header>
+  <div class="body">
+    <div class="tiles">
+      <div class="tile"><span class="k">1</span><b>No servers to manage</b><span>No OS, no patching, no capacity planning.</span></div>
+      <div class="tile"><span class="k">2</span><b>Scales automatically</b><span>From zero to thousands of parallel runs and back.</span></div>
+      <div class="tile"><span class="k">3</span><b>Pay for use</b><span>Nothing running = nothing to pay (for compute).</span></div>
+      <div class="tile"><span class="k">4</span><b>Highly available by default</b><span>Runs across AZs without you doing anything.</span></div>
+    </div>
+    <p>Serverless services you meet in other groups: S3, DynamoDB, SQS, SNS, EventBridge, Step Functions, Athena, Fargate, Aurora Serverless. The core compute one is <b>AWS Lambda</b>.</p>
+  </div>
+</section>
+
+<section class="card" id="lambda" data-topic data-nav="AWS Lambda" data-tag="core">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#ed7100,#c8511b)">λ</div><h2>AWS Lambda</h2><div class="sub">Upload a function. Lambda runs it when an event happens (an HTTP call, a file upload, a queue message, a schedule) and stops when it's done. Billed per request and per millisecond of run time.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🛎️</div><p><b>A hotel bell-boy, not a full-time employee.</b> You don't pay him to sit around all day. You ring the bell (event), he does one job (function), and you pay for those minutes only. If 100 guests ring at once, 100 bell-boys appear.</p></div>
+
+    <div class="alert info"><b>New names (Oct 2026)</b>AWS now has three Lambda "form factors". <b style="display:inline">Lambda Event Functions</b> is the new name for the classic Lambda functions taught here, a name change only. <b style="display:inline">Lambda Web Functions</b> (new) run a normal Node.js HTTP server (Express, Hono, Next.js) with many requests per environment; at launch they were in only five Regions, not Mumbai. <b style="display:inline">Lambda MicroVMs</b> are isolated, stateful sandboxes. The SAA-C03 exam and this lab use classic (Event) functions.</div>
+
+    <h3>How a function runs</h3>
+    <figure>
+      <svg viewBox="0 0 860 210" role="img" aria-label="Event sources to Lambda to destinations">
+        <defs><marker id="l1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#c8511b"/></marker></defs>
+        <g font-size="12" font-weight="700" text-anchor="middle">
+          <rect x="10" y="10" width="160" height="34" rx="8" fill="#fff" stroke="#d1d5db"/><text x="90" y="32">Function URL / API GW</text>
+          <rect x="10" y="54" width="160" height="34" rx="8" fill="#fff" stroke="#d1d5db"/><text x="90" y="76">S3 upload</text>
+          <rect x="10" y="98" width="160" height="34" rx="8" fill="#fff" stroke="#d1d5db"/><text x="90" y="120">SQS / Kinesis / DDB stream</text>
+          <rect x="10" y="142" width="160" height="34" rx="8" fill="#fff" stroke="#d1d5db"/><text x="90" y="164">EventBridge schedule</text>
+          <rect x="300" y="50" width="240" height="110" rx="14" fill="#fff4e5" stroke="#ec7211" stroke-width="2"/><text x="420" y="82" font-size="15">Lambda function</text>
+          <text x="420" y="104" font-weight="400" font-size="11">your code + runtime (Python, Node.js, Java…)</text><text x="420" y="122" font-weight="400" font-size="11">memory 128 MB – 10,240 MB · timeout ≤ 15 min</text><text x="420" y="140" font-weight="400" font-size="11">execution role = its permissions</text>
+          <rect x="660" y="30" width="190" height="34" rx="8" fill="#fff" stroke="#d1d5db"/><text x="755" y="52">CloudWatch Logs</text>
+          <rect x="660" y="88" width="190" height="34" rx="8" fill="#fff" stroke="#d1d5db"/><text x="755" y="110">DynamoDB / S3 / RDS</text>
+          <rect x="660" y="146" width="190" height="34" rx="8" fill="#fff" stroke="#d1d5db"/><text x="755" y="168">SNS / SQS / EventBridge</text>
+        </g>
+        <g stroke="#c8511b" stroke-width="1.6" fill="none" marker-end="url(#l1)"><path d="M170 27 L298 80"/><path d="M170 71 L298 95"/><path d="M170 115 L298 115"/><path d="M170 159 L298 135"/><path d="M540 85 L658 47"/><path d="M540 105 L658 105"/><path d="M540 125 L658 163"/></g>
+      </svg>
+    </figure>
+
+    <h3>Key facts and limits</h3>
+    <table class="kv">
+      <tr><th>Item</th><th>Value / meaning</th></tr>
+      <tr><td>Timeout</td><td>Up to <b>15 minutes</b>. Longer jobs → ECS/Fargate, Batch, or split with Step Functions.</td></tr>
+      <tr><td>Memory</td><td>128 MB to 10,240 MB. <b>CPU grows with memory</b> (about 1 vCPU at 1,769 MB).</td></tr>
+      <tr><td>Temporary disk</td><td><code>/tmp</code>, 512 MB by default, up to 10,240 MB.</td></tr>
+      <tr><td>Package size</td><td>.zip: 50 MB zipped upload / 250 MB unzipped (incl. layers). Container image: up to 10 GB.</td></tr>
+      <tr><td>Concurrency</td><td>Number of copies running at the same time. Default account quota per Region is typically 1,000 (can be raised; new accounts may start lower). <b>Reserved concurrency</b> caps or guarantees one function's share.</td></tr>
+      <tr><td>Cold start</td><td>First run in a new environment takes extra time to start. Reduce with <b>Provisioned Concurrency</b> or <b>SnapStart</b> (Java, Python, .NET).</td></tr>
+      <tr><td>Execution role</td><td>An IAM role the function assumes. Needs at least CloudWatch Logs permission (the default <code>AWSLambdaBasicExecutionRole</code>).</td></tr>
+      <tr><td>Invocation types</td><td><b>Synchronous</b> (caller waits: Function URL, API Gateway), <b>asynchronous</b> (S3, SNS, EventBridge; Lambda retries twice), <b>event source mapping</b> (Lambda polls SQS, Kinesis, DynamoDB Streams).</td></tr>
+      <tr><td>Other features</td><td>Environment variables, layers (shared libraries), versions and aliases (e.g. 90/10 traffic shifting), Function URLs, VPC access, destinations and DLQs.</td></tr>
+      <tr><td>Price</td><td>Per request + per GB-second. The monthly free allowance is 1 million requests and 400,000 GB-seconds.</td></tr>
+    </table>
+
+    <div class="lab" data-lab="hello">
+      <div class="lh"><h4>Practice 1 · Your first function, reachable by a URL</h4><span class="badge">≈ 20 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Lambda (Mumbai) → <span class="ui">Create function</span> (an Event Function) → <b>Author from scratch</b> → name <code>hello-synnefo</code> → Runtime: the latest <b>Python 3.x</b> offered (e.g. Python 3.14) → Architecture <b>arm64</b> (cheaper) → Execution role: <b>Create a new role with basic Lambda permissions</b> → Create.</div></li>
+        <li><span class="n"></span><div>Replace the code in <code>lambda_function.py</code> and click <span class="ui">Deploy</span>:
+<pre>import json
+
+def lambda_handler(event, context):
+    params = event.get("queryStringParameters") or {}
+    name = params.get("name", "Synnefo")
+    return {
+        "statusCode": 200,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps({
+            "message": f"Hello {name}, from AWS Lambda!",
+            "request_id": context.aws_request_id,
+            "memory_mb": context.memory_limit_in_mb
+        })
+    }</pre></div></li>
+        <li><span class="n"></span><div><span class="ui">Test</span> → create a test event (template "hello-world" is fine) → Test.<span class="check">Execution result: succeeded, statusCode 200. The log output shows <code>REPORT … Duration … Billed Duration … Max Memory Used</code>: that's exactly what you pay for.</span></div></li>
+        <li><span class="n"></span><div><span class="ui">Configuration → Function URL → Create function URL</span> → Auth type <b>NONE</b> (public, lab only) → Save. Open <code>&lt;function-url&gt;?name=Ravi</code> in a browser or run <code>curl "&lt;function-url&gt;?name=Ravi"</code>.<span class="check"><code>{"message": "Hello Ravi, from AWS Lambda!", …}</code>: a working API with no server.</span></div></li>
+        <li><span class="n"></span><div>Open <span class="ui">Monitor → View CloudWatch logs</span>.<span class="check">A log group <code>/aws/lambda/hello-synnefo</code> with one stream per execution environment. Calls close together reuse the same environment (warm); the first one shows an <code>Init Duration</code> (cold start).</span></div></li>
+        <li><span class="n"></span><div>Try a setting: <span class="ui">Configuration → General configuration → Edit</span> → memory 512 MB, timeout 10 s → Save. Test again and compare the REPORT line.</div></li>
+        <li><span class="n"></span><div>Keep the function for Practice 2, or delete the Function URL now (a public URL is open to anyone).</div></li>
+      </ol>
+    </div>
+
+    <div class="lab" data-lab="s3trigger">
+      <div class="lh"><h4>Practice 2 · React to S3 uploads automatically</h4><span class="badge">≈ 20 min</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> make a function that runs every time a file is uploaded to a bucket, the classic "event-driven" pattern.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Create bucket <code>synnefo-uploads-&lt;yourname&gt;</code>.</div></li>
+        <li><span class="n"></span><div>Create function <code>on-upload</code> (Python, basic role) with this code → Deploy:
+<pre>import urllib.parse
+
+def lambda_handler(event, context):
+    for record in event["Records"]:
+        bucket = record["s3"]["bucket"]["name"]
+        key = urllib.parse.unquote_plus(record["s3"]["object"]["key"])
+        size = record["s3"]["object"].get("size", 0)
+        print(f"New file: s3://{bucket}/{key} ({size} bytes)")
+    return {"processed": len(event["Records"])}</pre></div></li>
+        <li><span class="n"></span><div><span class="ui">Add trigger</span> → <b>S3</b> → your bucket → Event types <b>All object create events</b> → tick the recursive-invocation acknowledgement → Add.<span class="check">The function diagram now shows S3 on the left.</span></div></li>
+        <li><span class="n"></span><div>Upload two files (e.g. <code>photo 1.jpg</code> and <code>notes.txt</code>) to the bucket. Open the function's CloudWatch logs.<span class="check">One log line per file: <code>New file: s3://…/photo 1.jpg (… bytes)</code>. Note the space in the name came through correctly thanks to <code>unquote_plus</code>.</span></div></li>
+        <li><span class="n"></span><div>Think: if this function wrote a thumbnail <b>back into the same bucket</b>, it would trigger itself forever. That's why the console warns you: write to a different bucket or prefix.</div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Delete both functions (<code>hello-synnefo</code>, <code>on-upload</code>), their log groups <code>/aws/lambda/…</code>, and the IAM roles Lambda created (<code>hello-synnefo-role-…</code>). Empty and delete the bucket.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Run code on file upload / message / schedule, no servers, short tasks" → <b>Lambda</b>. "Runs longer than 15 minutes" → <b>Fargate/ECS</b> or <b>AWS Batch</b>.</li>
+      <li>"Cold starts hurt a latency-sensitive API" → <b>Provisioned Concurrency</b> (or SnapStart).</li>
+      <li>"Lambda overwhelms the RDS database with connections" → <b>RDS Proxy</b>. "One function must not use all concurrency" → <b>reserved concurrency</b>.</li>
+      <li>"Lambda needs to reach a private RDS" → configure the function <b>in the VPC</b> (subnets + SG). To reach the internet from a VPC function → NAT gateway.</li>
+      <li>"Code at CloudFront edge" → <b>Lambda@Edge</b> or lighter <b>CloudFront Functions</b>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<div class="pn"><a href="management.html"><small>← Previous group</small><b>Management &amp; Governance</b></a><a class="nx" href="containers.html"><small>Next group →</small><b>Containers</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 10: Serverless</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>

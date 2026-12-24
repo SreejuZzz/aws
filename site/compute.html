@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute · AWS SAA-C03 Notes — Sreejith MS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="compute">
+<div class="top">
+  <button class="menu" aria-label="Open topic menu">☰</button>
+  <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+    <img src="assets/logo-dark.png" alt="Synnefo Solutions">
+    <div class="bt">AWS SAA-C03<small>Notes &amp; Practice</small></div>
+  </a>
+  <label class="svc" aria-label="Search">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#8d99a8" stroke-width="2" fill="none"/><path d="M11 11l4 4" stroke="#8d99a8" stroke-width="2"/></svg>
+    <input id="q" type="search" placeholder="Search this page (e.g. NAT, spot, bucket policy)">
+    <kbd>/</kbd>
+  </label>
+  <div class="right"><span class="pill">Lab Region: Asia Pacific (Mumbai) ap-south-1</span><span>Sreejith MS</span></div>
+</div>
+<div class="wrap">
+<nav class="side" aria-label="Topics">
+  <div class="prog">Practice progress on this page <b id="pct">0%</b><div class="bar"><i id="pbar"></i></div></div>
+  <details><summary>All 13 syllabus groups</summary><a href="index.html"><span><span class="num">⌂</span>Home &amp; lab rules</span></a><a href="compute.html" class="cur"><span><span class="num">01</span>Compute</span></a><a href="networking.html"><span><span class="num">02</span>Networking &amp; Content Delivery</span></a><a href="cost.html"><span><span class="num">03</span>AWS Cost Management</span></a><a href="security.html"><span><span class="num">04</span>Security, Identity &amp; Compliance</span></a><a href="storage.html"><span><span class="num">05</span>Storage</span></a><a href="database.html"><span><span class="num">06</span>Database</span></a><a href="analytics-ml.html"><span><span class="num">07</span>Machine Learning &amp; Analytics</span></a><a href="migration.html"><span><span class="num">08</span>Migration &amp; Transfer</span></a><a href="management.html"><span><span class="num">09</span>Management &amp; Governance</span></a><a href="serverless.html"><span><span class="num">10</span>Serverless</span></a><a href="containers.html"><span><span class="num">11</span>Containers</span></a><a href="integration.html"><span><span class="num">12</span>Application Integration</span></a><a href="devtools.html"><span><span class="num">13</span>Developer Tools</span></a></details>
+  <h4 style="margin-top:14px">On this page</h4>
+  <div id="pagetopics"></div>
+</nav>
+<main>
+<div class="crumb"><a href="index.html">AWS SAA-C03</a> › <b>Group 1 of 13</b> › Compute</div>
+<section class="hero">
+  <h1>Compute</h1>
+  <p>Computers you rent from AWS: servers, scaling and ready-made platforms.</p>
+  <div class="meta"><span>7 syllabus topics</span><span>6 hands-on practices</span><span>Simple English</span><span>Checked against AWS docs, Nov 2026</span></div>
+  <div class="who"><b>Sreejith MS</b>Senior DevOps Engineer &amp; Cloud Architect · Synnefo Solutions</div>
+</section>
+<div class="notice"><b>Before any lab:</b> Region <b style="color:var(--ink)">Mumbai (ap-south-1)</b> · Zero-spend budget set · Clean up the same day. <a href="index.html#rules">Read the lab rules</a></div>
+<!-- ============ EC2 ============ -->
+<section class="card" id="ec2" data-topic data-nav="Amazon EC2" data-tag="core">
+  <header><div class="svcico c-org">EC2</div><h2>Amazon EC2 (Elastic Compute Cloud)</h2><div class="sub">A virtual computer (server) in the AWS cloud. You choose the size, the operating system and the network, and pay per second or per hour.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🏠</div><p><b>Think of a rented house.</b> You don't build the house (AWS owns the hardware). You choose the size (instance type), the furniture already inside (AMI), the door lock (key pair) and the security guard at the gate (security group). When you leave, you hand back the keys and stop paying.</p></div>
+
+    <h3>Why companies use EC2</h3>
+    <ul class="clean">
+      <li><b>No waiting for hardware.</b> A new server is ready in about a minute, not in weeks.</li>
+      <li><b>Pay only for what you use.</b> Stop the server at night and you stop paying for its CPU.</li>
+      <li><b>Any size.</b> From a tiny 2 vCPU / 1 GB machine for practice to machines with hundreds of CPUs.</li>
+      <li><b>Real example:</b> a shopping site like "Shopdeck" runs its website on EC2. During a Diwali sale it adds more EC2 instances, and after the sale it removes them.</li>
+    </ul>
+
+    <h3>The parts of an EC2 instance</h3>
+    <figure>
+      <svg viewBox="0 0 860 330" role="img" aria-label="Parts of an EC2 instance">
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#5f6b7a"/></marker></defs>
+        <rect x="300" y="95" width="260" height="140" rx="14" fill="#fff4e5" stroke="#ec7211" stroke-width="2"/>
+        <text x="430" y="135" text-anchor="middle" font-size="20" font-weight="800" fill="#232f3e">EC2 Instance</text>
+        <text x="430" y="160" text-anchor="middle" font-size="13" fill="#414d5c">your virtual server</text>
+        <text x="430" y="190" text-anchor="middle" font-size="12.5" fill="#8a4b00">vCPU + RAM (from instance type)</text>
+        <text x="430" y="210" text-anchor="middle" font-size="12.5" fill="#8a4b00">runs inside one Availability Zone</text>
+        <g font-size="13">
+          <rect x="20" y="20" width="220" height="62" rx="10" fill="#fff" stroke="#d1d5db"/><text x="34" y="45" font-weight="700">AMI</text><text x="34" y="66" fill="#5f6b7a">OS + software to start with</text>
+          <rect x="20" y="134" width="220" height="62" rx="10" fill="#fff" stroke="#d1d5db"/><text x="34" y="159" font-weight="700">Instance type</text><text x="34" y="180" fill="#5f6b7a">size: t3.micro, m7i.large…</text>
+          <rect x="20" y="248" width="220" height="62" rx="10" fill="#fff" stroke="#d1d5db"/><text x="34" y="273" font-weight="700">Key pair</text><text x="34" y="294" fill="#5f6b7a">lock + key for SSH login</text>
+          <rect x="620" y="20" width="220" height="62" rx="10" fill="#fff" stroke="#d1d5db"/><text x="634" y="45" font-weight="700">Security group</text><text x="634" y="66" fill="#5f6b7a">firewall: which ports open</text>
+          <rect x="620" y="134" width="220" height="62" rx="10" fill="#fff" stroke="#d1d5db"/><text x="634" y="159" font-weight="700">EBS volume</text><text x="634" y="180" fill="#5f6b7a">the hard disk (root volume)</text>
+          <rect x="620" y="248" width="220" height="62" rx="10" fill="#fff" stroke="#d1d5db"/><text x="634" y="273" font-weight="700">Network (VPC + subnet)</text><text x="634" y="294" fill="#5f6b7a">private IP, maybe public IP</text>
+        </g>
+        <g stroke="#5f6b7a" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+          <path d="M240 51 C270 51 280 110 300 120"/><path d="M240 165 L298 165"/><path d="M240 279 C270 279 280 220 300 210"/>
+          <path d="M620 51 C590 51 580 110 562 120"/><path d="M620 165 L562 165"/><path d="M620 279 C590 279 580 220 562 210"/>
+        </g>
+      </svg>
+      <figcaption>Every launch asks you to choose these six things.</figcaption>
+    </figure>
+
+    <table class="kv">
+      <tr><th>Part</th><th>Simple meaning</th><th>Points students ask about</th></tr>
+      <tr><td>AMI</td><td>Amazon Machine Image. A ready "photo" of a disk: operating system plus software.</td><td>An AMI belongs to one Region. To use it in another Region, copy it. You can make your own AMI from your instance.</td></tr>
+      <tr><td>Instance type</td><td>How much CPU, RAM and network the machine gets.</td><td>Read the name <code>m7i.large</code> like this: <b>m</b> = family (general purpose), <b>7</b> = generation, <b>i</b> = Intel CPU, <b>large</b> = size.</td></tr>
+      <tr><td>Key pair</td><td>A public key (AWS keeps it on the server) and a private key (you download it once).</td><td>Download it as <code>.pem</code> for Linux/Mac/Windows terminal, or <code>.ppk</code> for PuTTY. AWS can't give it to you again, so don't lose it.</td></tr>
+      <tr><td>Security group</td><td>A firewall around the instance.</td><td>Only <b>allow</b> rules, no deny rules. It is <b>stateful</b>: if a request is allowed in, the reply is automatically allowed out.</td></tr>
+      <tr><td>EBS volume</td><td>A network hard disk attached to the instance.</td><td>Data stays when you stop the instance. The root volume is deleted on terminate by default.</td></tr>
+      <tr><td>User data</td><td>A script you give at launch.</td><td>Runs <b>once</b>, as <b>root</b>, at the <b>first boot</b>. Used to install software automatically.</td></tr>
+    </table>
+
+    <h3>Instance families you must know</h3>
+    <div class="tiles">
+      <div class="tile"><span class="k">t</span><b>Burstable</b><span>Cheap. Uses CPU credits to burst for short times. Practice, small sites.</span></div>
+      <div class="tile"><span class="k">m</span><b>General purpose</b><span>Balanced CPU and RAM. Normal web and app servers.</span></div>
+      <div class="tile"><span class="k">c</span><b>Compute optimised</b><span>More CPU. Video encoding, gaming servers, batch jobs.</span></div>
+      <div class="tile"><span class="k">r / x</span><b>Memory optimised</b><span>More RAM. Big in-memory databases and caches.</span></div>
+      <div class="tile"><span class="k">i / d</span><b>Storage optimised</b><span>Very fast local disks. Databases that read and write a lot.</span></div>
+      <div class="tile"><span class="k">p / g</span><b>Accelerated</b><span>Have GPUs. Machine learning and graphics.</span></div>
+    </div>
+
+    <h3>Life of an instance (states)</h3>
+    <figure>
+      <svg viewBox="0 0 860 210" role="img" aria-label="EC2 instance states">
+        <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#414d5c"/></marker></defs>
+        <g font-size="14" font-weight="700" text-anchor="middle">
+          <rect x="10" y="60" width="120" height="46" rx="23" fill="#e9ebed"/><text x="70" y="88">pending</text>
+          <rect x="200" y="60" width="120" height="46" rx="23" fill="#d7f5d9" stroke="#037f0c"/><text x="260" y="88" fill="#037f0c">running</text>
+          <rect x="400" y="10" width="120" height="46" rx="23" fill="#e9ebed"/><text x="460" y="38">stopping</text>
+          <rect x="590" y="10" width="120" height="46" rx="23" fill="#fff4e5" stroke="#ec7211"/><text x="650" y="38" fill="#8a4b00">stopped</text>
+          <rect x="400" y="120" width="140" height="46" rx="23" fill="#e9ebed"/><text x="470" y="148">shutting-down</text>
+          <rect x="610" y="120" width="130" height="46" rx="23" fill="#ffe2e2" stroke="#d91515"/><text x="675" y="148" fill="#d91515">terminated</text>
+        </g>
+        <g stroke="#414d5c" stroke-width="1.6" fill="none" marker-end="url(#ar2)">
+          <path d="M130 83 L198 83"/><path d="M320 75 L398 40"/><path d="M520 33 L588 33"/>
+          <path d="M650 56 C650 110 300 120 270 108"/><path d="M320 92 L398 140"/><path d="M540 143 L608 143"/>
+        </g>
+        <g font-size="12" fill="#5f6b7a"><text x="345" y="45">Stop</text><text x="662" y="84">Start (→ pending → running)</text><text x="330" y="140">Terminate</text></g>
+        <text x="430" y="200" text-anchor="middle" font-size="12.5" fill="#414d5c">Stopped = no CPU charge, but you still pay for the EBS disk. Terminated = deleted for ever.</text>
+      </svg>
+      <figcaption>Stop is like switching off a laptop. Terminate is like throwing it away.</figcaption>
+    </figure>
+    <div class="alert warn"><b>What changes when you stop and start?</b>The <b>private IP stays</b>. The <b>automatic public IP changes</b> (you get a new one). Data on <b>EBS stays</b>. Data on an <b>instance store</b> (temporary local disk) is <b>lost</b>. The instance may move to new hardware. This is exactly why Elastic IP exists (next topic).</div>
+
+    <h3>Ways to pay for EC2 (very important for the exam)</h3>
+    <table class="cmp">
+      <tr><th>Option</th><th>How it works</th><th>Use it when</th></tr>
+      <tr><td><b>On-Demand</b></td><td>Pay per second (Linux) or per hour. No commitment.</td><td>Short or unpredictable work, testing.</td></tr>
+      <tr><td><b>Savings Plans</b></td><td>Promise to spend a fixed USD per hour for 1 or 3 years. Up to 72% cheaper.</td><td>Steady use. Covered in detail in the Cost Management notes.</td></tr>
+      <tr><td><b>Reserved Instances</b></td><td>Commit to an instance setup for 1 or 3 years. Up to 72% cheaper.</td><td>Steady servers that run all year, like a database server.</td></tr>
+      <tr><td><b>Spot Instances</b></td><td>Use AWS's spare capacity, up to 90% cheaper. AWS can take it back with a <b>2-minute warning</b>.</td><td>Work that can stop and restart: batch jobs, image processing, CI builds. Never a database.</td></tr>
+      <tr><td><b>Dedicated Host</b></td><td>A whole physical server only for you. You can see the sockets and cores.</td><td>Software licences tied to cores/sockets (Bring Your Own Licence), strict compliance.</td></tr>
+      <tr><td><b>Dedicated Instance</b></td><td>Your instances run on hardware not shared with other customers, but you don't control the server.</td><td>Compliance rules that say "no shared hardware".</td></tr>
+    </table>
+
+    <h3>Placement groups (where AWS puts your instances)</h3>
+    <div class="tiles">
+      <div class="tile"><span class="k">CLUSTER</span><b>Close together</b><span>Same AZ, very low network delay. High-performance computing. Risk: one rack problem can hit all.</span></div>
+      <div class="tile"><span class="k">SPREAD</span><b>Far apart</b><span>Each instance on different hardware. Max 7 running instances per AZ per group. Small, critical apps.</span></div>
+      <div class="tile"><span class="k">PARTITION</span><b>Groups apart</b><span>Instances split into partitions on separate racks. Big systems like Hadoop, Cassandra, Kafka.</span></div>
+    </div>
+
+    <!-- LAB EC2 -->
+    <div class="lab" data-lab="ec2">
+      <div class="lh"><h4>Practice 1 · Launch a web server and log in to it</h4><span class="badge">≈ 30 min</span><span class="badge">Console + SSH</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> launch an Amazon Linux 2023 instance, install a web server automatically with user data, open the site in a browser, log in with SSH, read instance metadata, then see the public IP change after stop/start.</div>
+      <ol class="steps">
+        <li class="sec">Launch</li>
+        <li><span class="n"></span><div>Sign in to the console. At the top right, choose Region <span class="ui">Asia Pacific (Mumbai)</span>. Search <b>EC2</b> and open it.</div></li>
+        <li><span class="n"></span><div>Click <span class="ui">Launch instance</span>. Name: <code>web-1</code>.</div></li>
+        <li><span class="n"></span><div>AMI: <span class="ui">Amazon Linux 2023 AMI</span> (Free tier eligible). Architecture: 64-bit (x86).</div></li>
+        <li><span class="n"></span><div>Instance type: <code>t3.micro</code> (or <code>t2.micro</code> on an older account). Pick one marked <b>Free tier eligible</b>.</div></li>
+        <li><span class="n"></span><div>Key pair: <span class="ui">Create new key pair</span> → name <code>synnefo-key</code> → type RSA → format <code>.pem</code> → <span class="ui">Create key pair</span>. The file downloads. Keep it safe.</div></li>
+        <li><span class="n"></span><div>Network settings → <span class="ui">Edit</span>. Keep the default VPC. Auto-assign public IP: <b>Enable</b>. Create security group <code>web-sg</code> with two inbound rules: <b>SSH (22)</b> source <b>My IP</b>, and <b>HTTP (80)</b> source <b>Anywhere 0.0.0.0/0</b>.</div></li>
+        <li><span class="n"></span><div>Storage: keep 8 GiB gp3.</div></li>
+        <li><span class="n"></span><div>Open <span class="ui">Advanced details</span>, scroll to <b>User data</b>, and paste:
+<pre>#!/bin/bash
+dnf install -y httpd
+echo "&lt;h1&gt;Hello from $(hostname -f)&lt;/h1&gt;" &gt; /var/www/html/index.html
+systemctl enable --now httpd</pre></div></li>
+        <li><span class="n"></span><div>Click <span class="ui">Launch instance</span>, then <span class="ui">View all instances</span>.<span class="check">Instance state shows <b>Running</b> and Status check shows <b>3/3 checks passed</b> (takes 1–2 minutes).</span></div></li>
+        <li class="sec">Test</li>
+        <li><span class="n"></span><div>Select the instance, copy <b>Public IPv4 address</b>, open <code>http://&lt;public-ip&gt;</code> in your browser. Use <b>http</b>, not https.<span class="check">You see "Hello from ip-172-31-…". If the page doesn't load, check the HTTP rule in the security group.</span></div></li>
+        <li><span class="n"></span><div>Log in with SSH from your laptop terminal (in the folder where the key is):
+<pre>chmod 400 synnefo-key.pem        <span class="c"># Linux/Mac only: key must not be readable by others</span>
+ssh -i synnefo-key.pem ec2-user@&lt;public-ip&gt;</pre>
+No terminal? Use <span class="ui">Connect</span> → <b>EC2 Instance Connect</b> → Connect (this needs SSH allowed from AWS's IP range, so if it fails, temporarily set the SSH source to Anywhere and change it back afterwards).</div></li>
+        <li><span class="n"></span><div>Inside the server, read the instance's own details from the metadata service (IMDSv2 needs a token first):
+<pre>TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-type; echo
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/public-ipv4; echo
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/placement/availability-zone; echo</pre><span class="check">You see <code>t3.micro</code>, your public IP and an AZ such as <code>ap-south-1a</code>.</span></div></li>
+        <li class="sec">Stop / start experiment</li>
+        <li><span class="n"></span><div>Write down the public IP and private IP. <span class="ui">Instance state → Stop instance</span>. Wait for <b>Stopped</b>, then <span class="ui">Start instance</span>.<span class="check">Private IP is the same. Public IP is <b>different</b>. The website still works on the new IP, because the files are on EBS.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>If you are going to do Practice 2 (Elastic IP) now, keep <code>web-1</code>. Otherwise: <span class="ui">Instance state → Terminate (delete) instance</span>.</div></li>
+      </ol>
+    </div>
+
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Lowest cost for a job that can be interrupted" → <b>Spot</b>. "Steady 24×7 for 3 years" → <b>Reserved / Savings Plans</b>. "Licence per physical core" → <b>Dedicated Host</b>.</li>
+      <li>"Low latency between instances for HPC" → <b>cluster placement group</b>. "Keep a few critical instances on separate hardware" → <b>spread</b>.</li>
+      <li>Want to keep RAM contents across a stop? → <b>Hibernate</b> (saves RAM to the encrypted EBS root volume).</li>
+      <li>Give an app on EC2 access to S3 → attach an <b>IAM role</b> (instance profile). Never store access keys on the server.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ ELASTIC IP ============ -->
+<section class="card" id="eip" data-topic data-nav="Elastic IP" data-tag="extra">
+  <header><div class="svcico c-org">EIP</div><h2>Elastic IP address</h2><div class="sub">A fixed public IPv4 address that belongs to your account, not to one instance.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">📞</div><p><b>Like a mobile number you port.</b> You change your phone (instance), but you keep the same number (Elastic IP). Your customers keep calling the same number.</p></div>
+    <h3>Why we need it</h3>
+    <p>You saw in Practice 1 that the normal public IP <b>changes on every stop/start</b>. If your website's DNS or a customer's firewall uses that IP, it breaks. An Elastic IP stays the same until <b>you</b> release it.</p>
+    <figure>
+      <svg viewBox="0 0 860 200" role="img" aria-label="Elastic IP moved from a failed instance to a new instance">
+        <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#ec7211"/></marker></defs>
+        <rect x="20" y="70" width="170" height="60" rx="10" fill="#e9ebed"/><text x="105" y="97" text-anchor="middle" font-size="14" font-weight="700">Users / DNS</text><text x="105" y="117" text-anchor="middle" font-size="12" fill="#5f6b7a">always call 13.x.x.x</text>
+        <rect x="300" y="65" width="170" height="70" rx="35" fill="#fff4e5" stroke="#ec7211" stroke-width="2"/><text x="385" y="96" text-anchor="middle" font-size="14" font-weight="800">Elastic IP</text><text x="385" y="116" text-anchor="middle" font-size="12" fill="#8a4b00">13.x.x.x (fixed)</text>
+        <rect x="610" y="18" width="220" height="60" rx="10" fill="#ffe2e2" stroke="#d91515"/><text x="720" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#d91515">Instance A (failed)</text><text x="720" y="64" text-anchor="middle" font-size="12" fill="#5f6b7a">disassociate</text>
+        <rect x="610" y="122" width="220" height="60" rx="10" fill="#d7f5d9" stroke="#037f0c"/><text x="720" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#037f0c">Instance B (new)</text><text x="720" y="168" text-anchor="middle" font-size="12" fill="#5f6b7a">associate → works in seconds</text>
+        <path d="M190 100 L298 100" stroke="#5f6b7a" stroke-width="1.6" marker-end="url(#ar3)"/>
+        <path d="M470 90 L606 50" stroke="#d91515" stroke-width="1.6" stroke-dasharray="6 5"/>
+        <path d="M470 110 L606 150" stroke="#ec7211" stroke-width="2.2" marker-end="url(#ar3)"/>
+      </svg>
+      <figcaption>Move the same IP to a healthy instance. Users notice nothing.</figcaption>
+    </figure>
+    <h3>How it works</h3>
+    <ol class="clean">
+      <li><b>Allocate</b>: take an IP from AWS into your account, in one Region.</li>
+      <li><b>Associate</b>: connect it to an instance or to a network interface (ENI).</li>
+      <li><b>Disassociate</b>: take it off. It stays in your account.</li>
+      <li><b>Release</b>: give it back to AWS. You may never get the same IP again.</li>
+    </ol>
+    <table class="kv">
+      <tr><th>Question</th><th>Answer</th></tr>
+      <tr><td>Cost?</td><td>USD 0.005 per hour for every Elastic IP, whether attached or idle (since Feb 2024).</td></tr>
+      <tr><td>How many?</td><td>5 per Region by default. You can request more through Service Quotas.</td></tr>
+      <tr><td>Region?</td><td>An Elastic IP belongs to one Region. It can't move to another Region.</td></tr>
+      <tr><td>Better option?</td><td>For real websites, put a <b>load balancer</b> in front and use DNS (Route 53). Elastic IPs are best for one-server cases or when a partner must whitelist a fixed IP.</td></tr>
+    </table>
+
+    <div class="lab" data-lab="eip">
+      <div class="lh"><h4>Practice 2 · Keep the same IP across stop/start</h4><span class="badge">≈ 15 min</span><span class="badge deck">From your slides: Elastic IP</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> attach an Elastic IP to <code>web-1</code>, prove it survives stop/start, move it, and release it.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>EC2 left menu → <span class="ui">Network &amp; Security → Elastic IPs</span> → <span class="ui">Allocate Elastic IP address</span> → keep "Amazon's pool of IPv4 addresses" → <span class="ui">Allocate</span>.</div></li>
+        <li><span class="n"></span><div>Select the new IP → <span class="ui">Actions → Associate Elastic IP address</span> → Resource type <b>Instance</b> → choose <code>web-1</code> → <span class="ui">Associate</span>.<span class="check">On the instance page, Public IPv4 address now equals the Elastic IP. The old automatic public IP is gone.</span></div></li>
+        <li><span class="n"></span><div>Open <code>http://&lt;elastic-ip&gt;</code> in the browser.</div></li>
+        <li><span class="n"></span><div>Stop the instance, then start it again.<span class="check">Public IP is still the Elastic IP. Compare this with Practice 1.</span></div></li>
+        <li><span class="n"></span><div>Optional: launch a second instance <code>web-2</code> with the same user data. Associate the Elastic IP to <code>web-2</code> (tick <b>Allow this Elastic IP address to be reassociated</b>).<span class="check">Refresh the browser: the hostname in the page changes to web-2's private name. Same IP, different server.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div><span class="ui">Elastic IPs</span> → select → <span class="ui">Actions → Disassociate</span> → then <span class="ui">Actions → Release Elastic IP addresses</span>.</div></li>
+        <li><span class="n"></span><div>Keep <code>web-1</code> for Practice 3, or terminate it (and <code>web-2</code>).</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Need a fixed public IP for one instance" → Elastic IP. "Need fixed IPs for a load balancer" → <b>Network Load Balancer</b> (one Elastic IP per AZ).</li>
+      <li>Releasing an Elastic IP is permanent. Idle Elastic IPs still cost money.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ ENI ============ -->
+<section class="card" id="eni" data-topic data-nav="Elastic Network Interface" data-tag="extra">
+  <header><div class="svcico c-org">ENI</div><h2>Elastic Network Interface (ENI)</h2><div class="sub">A virtual network card. It carries the IP addresses, the MAC address and the security groups of an instance.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🔌</div><p><b>Like a USB network adapter.</b> Your laptop already has a built-in network card. You can plug in one more adapter to join another network, and later pull it out and plug it into a different laptop. Its MAC address goes with it.</p></div>
+    <h3>Two kinds</h3>
+    <table class="kv">
+      <tr><th>Type</th><th>Meaning</th><th>Can I detach it?</th></tr>
+      <tr><td>Primary ENI (eth0)</td><td>Created automatically at launch.</td><td>No. It lives and dies with the instance.</td></tr>
+      <tr><td>Secondary ENI (eth1, eth2…)</td><td>You create it and attach it yourself.</td><td>Yes. You can move it to another instance in the <b>same AZ</b>.</td></tr>
+    </table>
+    <h3>What an ENI holds</h3>
+    <ul class="clean">
+      <li>One primary private IPv4 address, and optional secondary private IPs</li>
+      <li>One Elastic IP per private IP (optional)</li>
+      <li>One MAC address that stays fixed</li>
+      <li>One or more security groups. Security groups attach to the <b>ENI</b>, not really to the instance.</li>
+    </ul>
+    <h3>Why use a second ENI</h3>
+    <div class="tiles">
+      <div class="tile"><b>Licence tied to MAC</b><span>Some software checks the MAC. Move the ENI to a new server and the licence still works.</span></div>
+      <div class="tile"><b>Management network</b><span>eth0 for public traffic, eth1 in a private subnet only for admins.</span></div>
+      <div class="tile"><b>Quick failover</b><span>Move the ENI (with its IPs) from a broken instance to a standby one.</span></div>
+      <div class="tile"><b>Different firewall per card</b><span>Each ENI can have its own security group.</span></div>
+    </div>
+    <figure>
+      <svg viewBox="0 0 860 230" role="img" aria-label="Instance with two network interfaces">
+        <rect x="10" y="10" width="840" height="210" rx="14" fill="#f2f8fd" stroke="#0972d3" stroke-dasharray="6 5"/>
+        <text x="28" y="34" font-size="13" font-weight="700" fill="#033160">Subnet (one AZ) — an ENI can only attach to instances in the same AZ</text>
+        <rect x="320" y="70" width="220" height="120" rx="12" fill="#fff4e5" stroke="#ec7211" stroke-width="2"/>
+        <text x="430" y="125" text-anchor="middle" font-size="16" font-weight="800">EC2 instance</text><text x="430" y="148" text-anchor="middle" font-size="12" fill="#5f6b7a">web server</text>
+        <rect x="40" y="62" width="220" height="56" rx="10" fill="#fff" stroke="#d1d5db"/><text x="52" y="85" font-size="13" font-weight="700">eth0 · primary ENI</text><text x="52" y="105" font-size="12" fill="#5f6b7a">172.31.10.5 · default SG</text>
+        <rect x="600" y="62" width="230" height="56" rx="10" fill="#fff" stroke="#037f0c" stroke-width="2"/><text x="612" y="85" font-size="13" font-weight="700" fill="#037f0c">eth1 · secondary ENI</text><text x="612" y="105" font-size="12" fill="#5f6b7a">172.31.10.9 · web-sg (HTTP)</text>
+        <rect x="600" y="150" width="230" height="44" rx="22" fill="#fff4e5" stroke="#ec7211"/><text x="715" y="177" text-anchor="middle" font-size="13" font-weight="700">Elastic IP → eth1</text>
+        <path d="M260 90 L318 110" stroke="#5f6b7a" stroke-width="1.6"/><path d="M600 90 L542 110" stroke="#037f0c" stroke-width="2"/><path d="M715 150 L715 120" stroke="#ec7211" stroke-width="2"/>
+      </svg>
+      <figcaption>This is exactly what you build in Practice 3.</figcaption>
+    </figure>
+
+    <div class="lab" data-lab="eni">
+      <div class="lh"><h4>Practice 3 · Reach a website through a second network card</h4><span class="badge">≈ 25 min</span><span class="badge deck">From your slides: ENI</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> keep the instance's own card closed to HTTP, add a second card that allows HTTP, give that card an Elastic IP, and reach the website only through it.</div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Launch an instance <code>eni-lab</code> (Amazon Linux 2023, t3.micro, your key pair) with the <b>same user data</b> as Practice 1. Security group: select the existing <b>default</b> security group only. In the network settings, note the <b>subnet</b> it uses (or pick one, e.g. ap-south-1a).</div></li>
+        <li><span class="n"></span><div>Open <code>http://&lt;public-ip&gt;</code>.<span class="check">It does <b>not</b> load. The default SG only allows traffic from members of the same SG, so HTTP from the internet is blocked. That is what we want.</span></div></li>
+        <li><span class="n"></span><div>Create a new security group <code>eni-web-sg</code> in the same VPC with an inbound rule <b>HTTP (80)</b> from <b>0.0.0.0/0</b>.</div></li>
+        <li><span class="n"></span><div>EC2 → <span class="ui">Network &amp; Security → Network Interfaces</span> → <span class="ui">Create network interface</span>. Description <code>web-eni</code>. Subnet: <b>the same subnet</b> as the instance. Private IPv4: Auto-assign. Security group: <code>eni-web-sg</code> only → <span class="ui">Create</span>.</div></li>
+        <li><span class="n"></span><div>Select <code>web-eni</code> → <span class="ui">Actions → Attach</span> → choose <code>eni-lab</code> → <span class="ui">Attach</span>.<span class="check">Instance → Networking tab shows two network interfaces.</span></div></li>
+        <li><span class="n"></span><div>Allocate an Elastic IP and associate it with Resource type <b>Network interface</b> → <code>web-eni</code>.</div></li>
+        <li><span class="n"></span><div>Open <code>http://&lt;elastic-ip&gt;</code>.<span class="check">The website loads through eth1. On the instance you can confirm with <code>ip -br addr</code>, which shows two interfaces. Amazon Linux 2023 configures the hot-plugged card automatically.</span></div></li>
+        <li><span class="n"></span><div>Experiment: detach <code>web-eni</code> (<span class="ui">Actions → Detach</span>). Refresh the browser.<span class="check">The site stops answering on the Elastic IP. Attach it again and it comes back. The Elastic IP and MAC moved with the card.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Disassociate and <b>release</b> the Elastic IP. Terminate <code>eni-lab</code>. Then delete <code>web-eni</code> (a detached ENI you created is <b>not</b> deleted automatically) and the security group <code>eni-web-sg</code>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>An ENI is tied to one <b>Availability Zone</b> (its subnet). It can't move to another AZ.</li>
+      <li>"Fail over a licence tied to a MAC address" → move a <b>secondary ENI</b> to a standby instance.</li>
+      <li>The maximum number of ENIs depends on the instance type.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ AUTO SCALING ============ -->
+<section class="card" id="asg" data-topic data-nav="EC2 Auto Scaling" data-tag="core">
+  <header><div class="svcico c-org">ASG</div><h2>Amazon EC2 Auto Scaling</h2><div class="sub">Automatically adds instances when load goes up, removes them when load goes down, and replaces broken ones.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🍛</div><p><b>Like a restaurant manager.</b> At lunch rush he calls in more cooks. In the afternoon he sends some home. If a cook falls sick, he calls a replacement. He always keeps at least two cooks, never more than ten.</p></div>
+    <h3>Why use Auto Scaling</h3>
+    <div class="tiles">
+      <div class="tile"><b>Availability</b><span>Unhealthy instances are terminated and replaced automatically (self-healing).</span></div>
+      <div class="tile"><b>Fault tolerance</b><span>Spread instances over many AZs. If one AZ fails, the others keep serving.</span></div>
+      <div class="tile"><b>Cost</b><span>Run 2 servers at night and 10 at peak, instead of 10 all day.</span></div>
+      <div class="tile"><b>No 2 a.m. calls</b><span>Nobody has to wake up and launch servers by hand.</span></div>
+    </div>
+    <h3>The three building blocks</h3>
+    <table class="kv">
+      <tr><th>Block</th><th>What it says</th><th>Notes</th></tr>
+      <tr><td>Launch template</td><td><b>WHAT</b> to launch: AMI, instance type, key pair, security group, user data.</td><td>Has versions (v1, v2…). The older <b>launch configuration</b> is legacy: accounts created on or after 1 Oct 2024 can't create them at all. Always use launch templates.</td></tr>
+      <tr><td>Auto Scaling group</td><td><b>WHERE</b> and <b>HOW MANY</b>: subnets/AZs plus minimum, desired and maximum size.</td><td>Desired is the number it tries to keep right now. It always stays between min and max.</td></tr>
+      <tr><td>Scaling policy</td><td><b>WHEN</b> to change the number.</td><td>See the policy types below.</td></tr>
+    </table>
+    <figure>
+      <svg viewBox="0 0 860 280" role="img" aria-label="Auto Scaling group across two AZs with CloudWatch loop">
+        <defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#0972d3"/></marker></defs>
+        <rect x="10" y="10" width="560" height="210" rx="14" fill="#fff8ee" stroke="#ec7211" stroke-width="2"/>
+        <text x="28" y="36" font-size="14" font-weight="800" fill="#8a4b00">Auto Scaling group · min 1 · desired 2 · max 4</text>
+        <rect x="30" y="52" width="250" height="150" rx="10" fill="#fff" stroke="#d1d5db" stroke-dasharray="5 4"/><text x="44" y="74" font-size="12.5" font-weight="700" fill="#5f6b7a">AZ ap-south-1a</text>
+        <rect x="300" y="52" width="250" height="150" rx="10" fill="#fff" stroke="#d1d5db" stroke-dasharray="5 4"/><text x="314" y="74" font-size="12.5" font-weight="700" fill="#5f6b7a">AZ ap-south-1b</text>
+        <g font-size="12" font-weight="700" text-anchor="middle">
+          <rect x="50" y="95" width="90" height="44" rx="8" fill="#d7f5d9" stroke="#037f0c"/><text x="95" y="122">EC2</text>
+          <rect x="320" y="95" width="90" height="44" rx="8" fill="#d7f5d9" stroke="#037f0c"/><text x="365" y="122">EC2</text>
+          <rect x="160" y="95" width="90" height="44" rx="8" fill="#fff" stroke="#8d99a8" stroke-dasharray="4 3"/><text x="205" y="122" fill="#8d99a8">+ new</text>
+          <rect x="430" y="95" width="90" height="44" rx="8" fill="#fff" stroke="#8d99a8" stroke-dasharray="4 3"/><text x="475" y="122" fill="#8d99a8">+ new</text>
+        </g>
+        <text x="290" y="180" text-anchor="middle" font-size="12" fill="#5f6b7a">dashed = added when the policy scales out (up to max 4)</text>
+        <rect x="640" y="20" width="200" height="66" rx="10" fill="#f2f8fd" stroke="#0972d3"/><text x="740" y="47" text-anchor="middle" font-size="13.5" font-weight="700" fill="#033160">CloudWatch</text><text x="740" y="68" text-anchor="middle" font-size="12" fill="#5f6b7a">avg CPU = 78%</text>
+        <rect x="640" y="130" width="200" height="66" rx="10" fill="#f2f8fd" stroke="#0972d3"/><text x="740" y="157" text-anchor="middle" font-size="13.5" font-weight="700" fill="#033160">Scaling policy</text><text x="740" y="178" text-anchor="middle" font-size="12" fill="#5f6b7a">target CPU 50% → add 1</text>
+        <path d="M570 70 L638 55" stroke="#0972d3" stroke-width="1.6" marker-end="url(#ar4)"/><path d="M740 86 L740 128" stroke="#0972d3" stroke-width="1.6" marker-end="url(#ar4)"/><path d="M638 170 L572 160" stroke="#0972d3" stroke-width="1.6" marker-end="url(#ar4)"/>
+        <text x="430" y="255" text-anchor="middle" font-size="13" fill="#414d5c">Instances send metrics → CloudWatch alarm fires → policy changes "desired" → group adds or removes instances.</text>
+      </svg>
+      <figcaption>An Auto Scaling group spread over two Availability Zones.</figcaption>
+    </figure>
+
+    <h3>Scaling policy types</h3>
+    <table class="cmp">
+      <tr><th>Policy</th><th>How it decides</th><th>Example</th></tr>
+      <tr><td><b>Target tracking</b> (easiest, most used)</td><td>You give a target. AWS adds or removes instances to stay near it.</td><td>"Keep average CPU at 50%."</td></tr>
+      <tr><td><b>Step scaling</b></td><td>Different steps for different alarm levels.</td><td>CPU &gt; 60% add 1; CPU &gt; 80% add 3.</td></tr>
+      <tr><td><b>Simple scaling</b> (old)</td><td>One alarm, one action, then wait for the cooldown.</td><td>CPU &gt; 70% add 1, then wait 300 s.</td></tr>
+      <tr><td><b>Scheduled</b></td><td>Change size at fixed times.</td><td>Every Monday 9 a.m. set desired = 6.</td></tr>
+      <tr><td><b>Predictive</b></td><td>Learns daily and weekly patterns from history and scales <b>before</b> the load comes.</td><td>Office app busy every weekday morning.</td></tr>
+    </table>
+    <h3>Health checks</h3>
+    <ul class="clean">
+      <li><b>EC2 status checks</b> (default): is the VM and its hardware OK?</li>
+      <li><b>ELB health checks</b> (turn on when you use a load balancer): does the <b>app</b> answer correctly? If the website crashes but the VM is fine, only this check catches it.</li>
+      <li><b>Health check grace period</b>: time given to a new instance to boot and install software before its health counts.</li>
+    </ul>
+
+    <div class="lab" data-lab="asg">
+      <div class="lh"><h4>Practice 4 · Self-healing and auto-growing web servers</h4><span class="badge">≈ 40 min</span><span class="badge deck">From your slides: Auto Scaling (lab steps added)</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> create a launch template, create an Auto Scaling group across two AZs, watch it replace a killed instance, then push CPU up and watch it add instances. (Putting a load balancer in front comes in the Networking notes under ELB.)</div>
+      <ol class="steps">
+        <li class="sec">Launch template</li>
+        <li><span class="n"></span><div>EC2 → <span class="ui">Instances → Launch Templates</span> → <span class="ui">Create launch template</span>. Name <code>web-lt</code>. Tick <b>Provide guidance to help me set up a template that I can use with EC2 Auto Scaling</b>.</div></li>
+        <li><span class="n"></span><div>AMI: Amazon Linux 2023. Type: <code>t3.micro</code>. Key pair: <code>synnefo-key</code>. Security group: <code>web-sg</code> from Practice 1 (create it again if you deleted it). Leave the subnet empty; the group chooses it.</div></li>
+        <li><span class="n"></span><div>Advanced details → User data → paste the same script as Practice 1 → <span class="ui">Create launch template</span>.</div></li>
+        <li class="sec">Auto Scaling group</li>
+        <li><span class="n"></span><div>EC2 → <span class="ui">Auto Scaling → Auto Scaling Groups</span> → <span class="ui">Create Auto Scaling group</span>. Name <code>web-asg</code>. Launch template <code>web-lt</code>, version Latest → Next.</div></li>
+        <li><span class="n"></span><div>Network: default VPC. Availability Zones and subnets: choose <b>two</b> subnets, e.g. ap-south-1a and ap-south-1b → Next.</div></li>
+        <li><span class="n"></span><div>Load balancing: <b>No load balancer</b> (for now). Health checks: keep EC2. → Next.</div></li>
+        <li><span class="n"></span><div>Group size: Desired <b>2</b>, Min <b>1</b>, Max <b>4</b>. Scaling: <b>Target tracking scaling policy</b>, metric <b>Average CPU utilization</b>, target value <b>50</b>. → Next → Next → Next → <span class="ui">Create Auto Scaling group</span>.<span class="check">Instances page shows 2 new instances, one in each AZ, without you launching them.</span></div></li>
+        <li class="sec">Test 1: self-healing</li>
+        <li><span class="n"></span><div>On the Instances page, <b>terminate</b> one of the two instances by hand.</div></li>
+        <li><span class="n"></span><div>Open <code>web-asg</code> → <span class="ui">Activity</span> tab and refresh for 1–3 minutes.<span class="check">You see "Terminating EC2 instance…" and then "Launching a new EC2 instance…". The group is back to 2.</span></div></li>
+        <li class="sec">Test 2: scale out on CPU</li>
+        <li><span class="n"></span><div>SSH into one instance and burn its CPU for 10 minutes (no extra package needed):
+<pre><span class="c"># one busy loop per vCPU, stops by itself after 600 s</span>
+for i in $(seq $(nproc)); do timeout 600 sh -c 'while :; do :; done' &amp; done
+top        <span class="c"># press q to quit; %Cpu should be near 100</span></pre></div></li>
+        <li><span class="n"></span><div>Watch <code>web-asg</code> → <span class="ui">Monitoring</span> and <span class="ui">Activity</span> tabs. CloudWatch needs a few minutes of data.<span class="check">Within about 5–10 minutes the group launches extra instances (desired goes above 2, never above 4).</span></div></li>
+        <li><span class="n"></span><div>When the loop ends, CPU falls. Scale-in is slower on purpose (AWS removes instances carefully).<span class="check">After roughly 15 minutes or more, extra instances are terminated and desired returns towards 2.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Select <code>web-asg</code> → <span class="ui">Actions → Delete</span>. This also terminates its instances. Don't terminate the instances first: the group would just replace them.</div></li>
+        <li><span class="n"></span><div>Delete the launch template <code>web-lt</code>. Check that the Instances list is empty.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>Auto Scaling itself is <b>free</b>. You pay only for the instances and other resources.</li>
+      <li>"Instance is running but the web app is down and isn't replaced" → turn on <b>ELB health checks</b> in the ASG.</li>
+      <li>"Known traffic every day at 9 a.m." → <b>scheduled</b> or <b>predictive</b> scaling. "Keep CPU near 40%" → <b>target tracking</b>.</li>
+      <li>When scaling in, the default policy first balances across AZs, so AZs stay even.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ BEANSTALK ============ -->
+<section class="card" id="eb" data-topic data-nav="Elastic Beanstalk" data-tag="core">
+  <header><div class="svcico c-org">EB</div><h2>AWS Elastic Beanstalk</h2><div class="sub">Upload your code. Beanstalk builds and runs the servers, load balancer, scaling and monitoring for you.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🍱</div><p><b>Like ordering a meal box instead of cooking.</b> With EC2 you buy every ingredient and cook (launch template, ASG, load balancer…). With Beanstalk you just say "PHP app, here is my code" and it arrives ready. You can still open the box and change what's inside.</p></div>
+    <figure>
+      <svg viewBox="0 0 860 220" role="img" aria-label="Beanstalk creates AWS resources from your code">
+        <defs><marker id="ar5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#ec7211"/></marker></defs>
+        <rect x="20" y="75" width="150" height="70" rx="10" fill="#e9ebed"/><text x="95" y="105" text-anchor="middle" font-size="14" font-weight="700">Your code</text><text x="95" y="125" text-anchor="middle" font-size="12" fill="#5f6b7a">app.zip</text>
+        <rect x="240" y="65" width="180" height="90" rx="12" fill="#fff4e5" stroke="#ec7211" stroke-width="2"/><text x="330" y="105" text-anchor="middle" font-size="15" font-weight="800">Elastic Beanstalk</text><text x="330" y="126" text-anchor="middle" font-size="12" fill="#8a4b00">environment</text>
+        <path d="M170 110 L238 110" stroke="#ec7211" stroke-width="2" marker-end="url(#ar5)"/>
+        <g font-size="12.5" font-weight="700">
+          <rect x="500" y="10" width="160" height="38" rx="8" fill="#fff" stroke="#d1d5db"/><text x="514" y="34">EC2 instances</text>
+          <rect x="680" y="10" width="160" height="38" rx="8" fill="#fff" stroke="#d1d5db"/><text x="694" y="34">Auto Scaling group</text>
+          <rect x="500" y="70" width="160" height="38" rx="8" fill="#fff" stroke="#d1d5db"/><text x="514" y="94">Load balancer</text>
+          <rect x="680" y="70" width="160" height="38" rx="8" fill="#fff" stroke="#d1d5db"/><text x="694" y="94">Security groups</text>
+          <rect x="500" y="130" width="160" height="38" rx="8" fill="#fff" stroke="#d1d5db"/><text x="514" y="154">CloudWatch alarms</text>
+          <rect x="680" y="130" width="160" height="38" rx="8" fill="#fff" stroke="#d1d5db"/><text x="694" y="154">S3 (code versions)</text>
+        </g>
+        <path d="M420 110 L496 110" stroke="#ec7211" stroke-width="2" marker-end="url(#ar5)"/>
+        <text x="670" y="205" text-anchor="middle" font-size="12.5" fill="#414d5c">All created through CloudFormation, in your own account. You can see every one.</text>
+      </svg>
+      <figcaption>Beanstalk is free. You pay for the resources it creates.</figcaption>
+    </figure>
+    <h3>Words you will see</h3>
+    <table class="kv">
+      <tr><th>Word</th><th>Meaning</th></tr>
+      <tr><td>Application</td><td>A folder that holds everything for one app.</td></tr>
+      <tr><td>Application version</td><td>One uploaded copy of your code (v1, v2…), stored in S3.</td></tr>
+      <tr><td>Environment</td><td>A running copy of one version (e.g. <code>myapp-dev</code>, <code>myapp-prod</code>).</td></tr>
+      <tr><td>Platform</td><td>Language and runtime: Node.js, Python, Java, .NET, PHP, Ruby, Go, Tomcat, Docker.</td></tr>
+      <tr><td>Tier</td><td><b>Web server</b> tier answers HTTP requests. <b>Worker</b> tier reads jobs from an SQS queue.</td></tr>
+    </table>
+    <h3>Deployment policies (how a new version goes live)</h3>
+    <table class="cmp">
+      <tr><th>Policy</th><th>What happens</th><th>Downtime?</th></tr>
+      <tr><td>All at once</td><td>Update every instance together.</td><td>Yes, short. Fastest.</td></tr>
+      <tr><td>Rolling</td><td>Update in batches.</td><td>No, but fewer servers during the update.</td></tr>
+      <tr><td>Rolling with additional batch</td><td>Launch an extra batch first, then roll.</td><td>No. Full capacity is kept.</td></tr>
+      <tr><td>Immutable</td><td>Launch a full new set of instances, switch, then delete the old set.</td><td>No. Safest rollback.</td></tr>
+      <tr><td>Traffic splitting</td><td>Send a percentage of users to the new version first (canary).</td><td>No.</td></tr>
+      <tr><td>Blue/green (manual)</td><td>Create a second environment, test it, then <b>Swap environment URLs</b>.</td><td>No. Instant switch back.</td></tr>
+    </table>
+
+    <div class="lab" data-lab="eb">
+      <div class="lh"><h4>Practice 5 · Deploy a PHP app, then a new version</h4><span class="badge">≈ 35 min</span><span class="badge deck">Your slides: title only, steps added</span><span class="cnt"></span></div>
+      <div class="goal"><b>You will:</b> create the two IAM roles Beanstalk needs, launch a sample app, deploy your own version 2, and see the resources Beanstalk built.</div>
+      <ol class="steps">
+        <li class="sec">One-time setup: EC2 instance profile</li>
+        <li><span class="n"></span><div>Beanstalk no longer creates this role for you. IAM → <span class="ui">Roles → Create role</span> → Trusted entity <b>AWS service</b> → Use case <b>Elastic Beanstalk – Compute</b> → Next.</div></li>
+        <li><span class="n"></span><div>Check that the policies include <code>AWSElasticBeanstalkWebTier</code>, <code>AWSElasticBeanstalkWorkerTier</code> and <code>AWSElasticBeanstalkMulticontainerDocker</code> → Next → Role name <code>aws-elasticbeanstalk-ec2-role</code> → <span class="ui">Create role</span>.</div></li>
+        <li class="sec">Create the environment</li>
+        <li><span class="n"></span><div>Open <b>Elastic Beanstalk</b> (Region Mumbai) → <span class="ui">Create application</span>. Environment tier: <b>Web server environment</b>. Application name <code>synnefo-php</code>.</div></li>
+        <li><span class="n"></span><div>Platform: <b>PHP</b> (keep the recommended branch). Application code: <b>Sample application</b>. Presets: <b>Single instance (free tier eligible)</b>: cheapest, no load balancer. → Next.</div></li>
+        <li><span class="n"></span><div>Configure service access → Service role: if the drop-down is empty, click <span class="ui">Create role</span> → Trusted entity <b>AWS service</b> → Use case <b>Elastic Beanstalk – Environment</b> → Next → Next → name <code>aws-elasticbeanstalk-service-role</code> → <span class="ui">Create role</span>. Back in the wizard, refresh the list and select it.</div></li>
+        <li><span class="n"></span><div>EC2 instance profile: refresh and choose <code>aws-elasticbeanstalk-ec2-role</code>. EC2 key pair: optional. → <span class="ui">Skip to Review</span> → <span class="ui">Submit</span>.</div></li>
+        <li><span class="n"></span><div>Wait about 5 minutes and watch the <b>Events</b> tab.<span class="check">Health turns <b>Green / Ok</b>. Click the <b>Domain</b> link: the sample "Congratulations" page opens.</span></div></li>
+        <li class="sec">Deploy version 2</li>
+        <li><span class="n"></span><div>On your laptop, make a file <code>index.php</code>:
+<pre>&lt;?php
+echo "&lt;h1&gt;Version 2 deployed by Beanstalk&lt;/h1&gt;";
+echo "&lt;p&gt;Served by: " . gethostname() . "&lt;/p&gt;";</pre>
+Zip <b>the file itself</b>, not a folder around it: <code>zip v2.zip index.php</code> (on Windows: right-click the file → Compress).</div></li>
+        <li><span class="n"></span><div>Environment page → <span class="ui">Upload and deploy</span> → choose <code>v2.zip</code> → Version label <code>v2</code> → <span class="ui">Deploy</span>.<span class="check">After 1–2 minutes the Domain shows "Version 2 deployed by Beanstalk". <span class="ui">Application versions</span> now lists the sample and v2.</span></div></li>
+        <li class="sec">Look inside the box</li>
+        <li><span class="n"></span><div>Open EC2 → Instances: find the instance named after your environment. Open CloudFormation → Stacks: find the stack <code>awseb-e-…-stack</code> that Beanstalk created.<span class="check">You can see every resource. Beanstalk is a helper, not a black box.</span></div></li>
+        <li class="sec">Clean up</li>
+        <li><span class="n"></span><div>Environment → <span class="ui">Actions → Terminate environment</span> → type the name → Terminate. Then Applications → select <code>synnefo-php</code> → <span class="ui">Actions → Delete application</span>.<span class="check">The EC2 instance and the CloudFormation stack disappear. Keep the two IAM roles; they are free and reused later.</span></div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Developers want to deploy code without managing infrastructure, quickly, for a standard web app" → <b>Elastic Beanstalk</b>.</li>
+      <li>"Zero downtime and quickest rollback" → <b>Immutable</b> or <b>blue/green with URL swap</b>.</li>
+      <li>"Long-running background jobs from a queue" → <b>Worker tier</b> (uses SQS).</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ SAR ============ -->
+<section class="card" id="sar" data-topic data-nav="Serverless App Repository" data-tag="light">
+  <header><div class="svcico" style="background:linear-gradient(135deg,#ed7100,#c8511b)">SAR</div><h2>AWS Serverless Application Repository</h2><div class="sub">An "app store" of ready-made serverless apps (mostly Lambda functions) that you can deploy into your account in a few clicks.</div></header>
+  <div class="body">
+    <p>Each app is a <b>SAM template</b> (a short form of a CloudFormation template). When you click Deploy, AWS creates a <b>CloudFormation stack</b> in your account with the Lambda functions, roles and other parts the app needs. Companies also use it <b>privately</b> to share their own serverless building blocks between teams and accounts.</p>
+    <div class="alert info"><b>You will understand this better after Lambda.</b>Lambda is in the Serverless notes. Come back to this try-out after that.</div>
+    <div class="lab" data-lab="sar">
+      <div class="lh"><h4>Quick try-out · Deploy one public app</h4><span class="badge">≈ 10 min</span><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Open <b>Serverless Application Repository</b> → <span class="ui">Available applications → Public applications</span>.</div></li>
+        <li><span class="n"></span><div>Leave <b>Show apps that create custom IAM roles or resource policies</b> unticked. Search <code>hello world</code> and open a small app published by a verified author (look for the <b>AWS verified author</b> badge). Read its description and the resources it will create.</div></li>
+        <li><span class="n"></span><div>Click <span class="ui">Deploy</span>.<span class="check">CloudFormation shows a new stack named <code>serverlessrepo-&lt;app-name&gt;</code> with status CREATE_COMPLETE, and Lambda shows the new function.</span></div></li>
+        <li><span class="n"></span><div>Clean up: CloudFormation → select that stack → <span class="ui">Delete</span>.</div></li>
+      </ol>
+    </div>
+    <div class="exam"><h5>Exam pointers</h5><ul><li>"Share and reuse serverless apps across teams or publicly" → <b>Serverless Application Repository</b>.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ VMC ============ -->
+<section class="card" id="vmc" data-topic data-nav="VMware Cloud on AWS" data-tag="light">
+  <header><div class="svcico" style="background:#414d5c">VMC</div><h2>VMware Cloud on AWS</h2><div class="sub">Run your company's existing VMware (vSphere) environment on dedicated AWS hardware, with the same VMware tools your admins already know.</div></header>
+  <div class="body">
+    <div class="story"><div class="em">🚚</div><p><b>Like moving your whole office, furniture and all, into a new building.</b> Nothing is rebuilt. The VMs move as they are, and the admins keep using vCenter.</p></div>
+    <ul class="clean">
+      <li><b>Who uses it:</b> companies with hundreds of VMware VMs in their own data centre who want to leave it quickly, extend into the cloud, or set up disaster recovery.</li>
+      <li><b>What is special:</b> VMs can reach native AWS services (S3, RDS…) over a fast private link.</li>
+      <li><b>Who sells it now:</b> since <b>30 April 2024</b>, AWS no longer resells it. It is sold by <b>Broadcom</b> (VMware's owner) and its partners. It runs on AWS infrastructure.</li>
+    </ul>
+    <div class="alert warn"><b>No hands-on practice for this one.</b>It needs a paid VMware subscription and dedicated bare-metal hosts. Learn it for recognition only.</div>
+    <div class="exam"><h5>Exam pointers</h5><ul>
+      <li>"Migrate VMware vSphere workloads to AWS quickly, keep using existing VMware tools and skills" → <b>VMware Cloud on AWS</b>.</li>
+      <li>If the question says "rehost onto native EC2" instead → <b>AWS Application Migration Service</b> (in the Migration notes).</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ CHOOSE ============ -->
+<section class="card" id="choose" data-topic data-nav="Which one should I use?">
+  <header><div class="svcico" style="background:#0972d3">?</div><h2>Which compute service should I use?</h2><div class="sub">The more you hand over to AWS, the less you manage, and the less control you have.</div></header>
+  <div class="body">
+    <figure>
+      <svg viewBox="0 0 860 170" role="img" aria-label="Control versus convenience scale">
+        <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#232f3e"/><stop offset="1" stop-color="#ff9900"/></linearGradient></defs>
+        <rect x="30" y="70" width="800" height="14" rx="7" fill="url(#g1)"/>
+        <g font-size="13" text-anchor="middle" font-weight="700">
+          <circle cx="90" cy="77" r="11" fill="#fff" stroke="#232f3e" stroke-width="3"/><text x="90" y="55">VMware Cloud</text><text x="90" y="110" font-weight="400" fill="#5f6b7a">you run VMware</text>
+          <circle cx="280" cy="77" r="11" fill="#fff" stroke="#414d5c" stroke-width="3"/><text x="280" y="55">EC2</text><text x="280" y="110" font-weight="400" fill="#5f6b7a">you run the OS</text>
+          <circle cx="460" cy="77" r="11" fill="#fff" stroke="#8a4b00" stroke-width="3"/><text x="460" y="55">EC2 + Auto Scaling</text><text x="460" y="110" font-weight="400" fill="#5f6b7a">AWS manages the count</text>
+          <circle cx="630" cy="77" r="11" fill="#fff" stroke="#ec7211" stroke-width="3"/><text x="630" y="55">Elastic Beanstalk</text><text x="630" y="110" font-weight="400" fill="#5f6b7a">you give code</text>
+          <circle cx="790" cy="77" r="11" fill="#fff" stroke="#ff9900" stroke-width="3"/><text x="790" y="55">Lambda / SAR</text><text x="790" y="110" font-weight="400" fill="#5f6b7a">no servers at all</text>
+        </g>
+        <text x="30" y="150" font-size="12.5" fill="#414d5c">← More control, more work</text><text x="830" y="150" font-size="12.5" fill="#414d5c" text-anchor="end">Less work, less control →</text>
+      </svg>
+    </figure>
+    <table class="cmp">
+      <tr><th>If the question says…</th><th>Choose</th></tr>
+      <tr><td>Full control of the OS, custom software, any language</td><td>EC2</td></tr>
+      <tr><td>Fixed public IP for a single server</td><td>Elastic IP</td></tr>
+      <tr><td>Second network, MAC-based licence, quick failover of IPs</td><td>Secondary ENI</td></tr>
+      <tr><td>Handle changing traffic, replace failed servers automatically</td><td>EC2 Auto Scaling</td></tr>
+      <tr><td>Deploy a web app fast without managing infrastructure</td><td>Elastic Beanstalk</td></tr>
+      <tr><td>Reuse and share ready-made serverless apps</td><td>Serverless Application Repository</td></tr>
+      <tr><td>Move VMware VMs as they are, keep VMware tools</td><td>VMware Cloud on AWS</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section class="card" id="revise" data-topic data-nav="Quick revision">
+  <header><div class="svcico" style="background:#037f0c">✓</div><h2>Quick revision: questions students ask</h2><div class="sub">Click a question to open the answer.</div></header>
+  <div class="body">
+    <details><summary>What is the difference between stop and terminate?</summary><div>Stop switches the instance off. EBS data stays, you pay only for the disk, and you can start it again. Terminate deletes the instance; the root EBS volume is deleted too by default.</div></details>
+    <details><summary>Why did my website stop working after I restarted the instance?</summary><div>Most likely the public IP changed on stop/start. Use the new IP, or use an Elastic IP. A reboot (not stop/start) keeps the same public IP.</div></details>
+    <details><summary>I lost my .pem key. Can AWS send it again?</summary><div>No. AWS keeps only the public key. To get in again: use EC2 Instance Connect or Session Manager if they are set up, or stop the instance, attach its root volume to another instance, and add a new public key to <code>/home/ec2-user/.ssh/authorized_keys</code>.</div></details>
+    <details><summary>Security group or NACL: which one is stateful?</summary><div>Security group is stateful (replies are allowed automatically) and only has allow rules. NACL is stateless and has allow and deny rules. NACLs are in the Networking notes.</div></details>
+    <details><summary>Does user data run on every reboot?</summary><div>No. By default it runs only once, at the first boot.</div></details>
+    <details><summary>Why did my Auto Scaling group launch a new instance when I terminated one?</summary><div>Because the group always keeps "desired" instances running. To really reduce instances, lower desired/min, or delete the group.</div></details>
+    <details><summary>Is Elastic Beanstalk free?</summary><div>Yes, Beanstalk itself costs nothing. You pay for the EC2, load balancer, storage and other resources it creates.</div></details>
+    <details><summary>Spot Instance or On-Demand for a database?</summary><div>On-Demand (or Reserved/Savings Plans for long use). A Spot Instance can be taken back with a 2-minute warning, which is not safe for a database.</div></details>
+  </div>
+</section>
+
+<!-- ============ CLEANUP ============ -->
+<section class="card" id="cleanup" data-topic data-nav="Clean-up checklist">
+  <header><div class="svcico" style="background:#d91515">$</div><h2>Final clean-up checklist</h2><div class="sub">Do this in Region Mumbai at the end of the day.</div></header>
+  <div class="body">
+    <div class="lab" data-lab="clean">
+      <div class="lh"><h4>Nothing left running</h4><span class="cnt"></span></div>
+      <ol class="steps">
+        <li><span class="n"></span><div>Elastic Beanstalk: no environments left (terminated ones disappear after a while).</div></li>
+        <li><span class="n"></span><div>EC2 → Auto Scaling Groups: empty.</div></li>
+        <li><span class="n"></span><div>EC2 → Instances: none in <b>Running</b> or <b>Stopped</b> state.</div></li>
+        <li><span class="n"></span><div>EC2 → Elastic IPs: empty (idle Elastic IPs cost money).</div></li>
+        <li><span class="n"></span><div>EC2 → Network Interfaces: no "Available" interfaces you created.</div></li>
+        <li><span class="n"></span><div>EC2 → Volumes: no "Available" (unattached) volumes.</div></li>
+        <li><span class="n"></span><div>EC2 → Launch Templates: delete the ones you made (free, but tidy).</div></li>
+        <li><span class="n"></span><div>CloudFormation: no stacks left from Beanstalk or SAR.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+
+<div class="pn"><a href="index.html"><small>← Back</small><b>Home &amp; lab rules</b></a><a class="nx" href="networking.html"><small>Next group →</small><b>Networking &amp; Content Delivery</b></a></div>
+<footer><span>© Synnefo Solutions · Notes by <b>Sreejith MS</b> · AWS SAA-C03 · Group 1: Compute</span><span>Progress ticks are saved in this browser only.</span></footer>
+</main>
+</div>
+<script src="assets/notes.js"></script>
+</body>
+</html>
