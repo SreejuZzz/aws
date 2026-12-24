@@ -22,6 +22,121 @@
     });
   }
 
+  /* ---------- right study rail (wide screens) ---------- */
+  var WIDE = '(min-width: 1400px)';
+  var wrap = document.querySelector('.wrap'), mainEl = document.querySelector('main');
+  function mk(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html) n.innerHTML = html; return n; }
+  if (wrap && mainEl) {
+    var rail = mk('aside', 'rail');
+    rail.setAttribute('aria-label', 'Study panel');
+    var hasLabs = !!document.querySelector('.lab:not([data-lab="clean"]) ol.steps');
+    var hasQuiz = !!document.querySelector('.quiz[data-group]');
+
+    if (hasLabs || hasQuiz) {
+      var pc = mk('div', 'rcard');
+      pc.appendChild(mk('h4', '', 'Your progress here'));
+      if (hasLabs) pc.appendChild(mk('div', 'rmeter', '<div class="rrow"><span>Lab steps</span><b id="rlab">0 / 0</b></div><div class="bar"><i id="rlabbar"></i></div>'));
+      if (hasQuiz) pc.appendChild(mk('div', 'rmeter', '<div class="rrow"><span>Questions</span><b id="rq">0 / 0</b></div><div class="bar q"><i id="rqbar"></i></div><div class="rsub" id="rqsub"></div>'));
+      rail.appendChild(pc);
+    }
+
+    var tocLinks = list ? list.querySelectorAll('a') : [];
+    if (tocLinks.length > 1) {
+      var tc = mk('div', 'rcard rtoc');
+      tc.appendChild(mk('h4', '', 'On this page'));
+      var nav = mk('nav'); nav.id = 'railtoc';
+      tocLinks.forEach(function (a) { nav.appendChild(a.cloneNode(true)); });
+      tc.appendChild(nav);
+      rail.appendChild(tc);
+    }
+
+    var tips = [].slice.call(document.querySelectorAll('.exam'));
+    if (tips.length) {
+      var ec = mk('div', 'rcard');
+      ec.appendChild(mk('h4', '', 'Revising?'));
+      ec.appendChild(mk('p', 'rsub', tips.length + ' exam-pointer boxes on this page.'));
+      var nb = mk('button', 'rbtn', 'Next exam pointer ↓'); nb.type = 'button';
+      nb.addEventListener('click', function () {
+        var y = 90, next = tips.filter(function (t) { return t.getBoundingClientRect().top > y + 4; })[0] || tips[0];
+        window.scrollTo({ top: window.scrollY + next.getBoundingClientRect().top - y, behavior: 'smooth' });
+        next.classList.remove('flash'); void next.offsetWidth; next.classList.add('flash');
+      });
+      ec.appendChild(nb);
+      rail.appendChild(ec);
+    }
+
+    /* remember the last notes page, and show overall progress on the home page */
+    var titleEl = document.querySelector('.hero h1');
+    if (page !== 'home' && titleEl) { store.last = { page: page, title: titleEl.textContent }; save(); }
+    if (page === 'home') {
+      var qs = {}; try { qs = JSON.parse(localStorage.getItem('synnefo-saa-quiz-v1') || '{}'); } catch (e) { qs = {}; }
+      var pr = qs.p || {}, ids = Object.keys(pr), okN = ids.filter(function (k) { return pr[k] && pr[k].ok; }).length;
+      var stepsDone = Object.keys(store).filter(function (k) { return k.split(':').length === 3 && store[k] === true; }).length;
+      var hist = qs.history || [], lastMock = hist.filter(function (r) { return r.mode === 'mock'; }).slice(-1)[0];
+      var TOTAL_PRACTICE = 138;
+      var hc = mk('div', 'rcard');
+      hc.appendChild(mk('h4', '', 'Your progress'));
+      hc.appendChild(mk('div', 'rmeter', '<div class="rrow"><span>Questions practised</span><b>' + ids.length + ' / ' + TOTAL_PRACTICE + '</b></div><div class="bar q"><i style="width:' + Math.min(100, ids.length * 100 / TOTAL_PRACTICE) + '%"></i></div><div class="rsub">' + (ids.length ? okN + ' correct · ' + Math.round(okN * 100 / ids.length) + '%' : 'Not started yet') + '</div>'));
+      hc.appendChild(mk('div', 'rmeter', '<div class="rrow"><span>Lab steps ticked</span><b>' + stepsDone + '</b></div>'));
+      hc.appendChild(mk('div', 'rmeter', '<div class="rrow"><span>Last full mock</span><b>' + (lastMock ? lastMock.pct + '%' : '—') + '</b></div>'));
+      if (store.last && store.last.page) {
+        var cont = mk('a', 'rbtn rgo');
+        cont.textContent = 'Continue: ' + store.last.title + ' →';
+        cont.href = store.last.page + '.html';
+        hc.appendChild(cont);
+      }
+      rail.appendChild(hc);
+      var sc = mk('div', 'rcard');
+      sc.appendChild(mk('h4', '', 'Suggested order'));
+      sc.appendChild(mk('ol', 'rsteps', '<li><a href="exam-guide.html">Read the exam guide</a></li><li><a href="index.html#rules">Set up your account safely</a></li><li><a href="compute.html">Work through groups 1–13</a>, labs and questions</li><li><a href="extras.html">Fill the gaps</a> (also on the exam)</li><li><a href="mock-exam.html">Take the mock exam</a>; aim for 80%+</li>'));
+      rail.appendChild(sc);
+    }
+
+    var qc = mk('div', 'rcard');
+    qc.appendChild(mk('h4', '', 'Exam prep'));
+    var ql = mk('div', 'rlinks');
+    var items = [];
+    if (document.getElementById('practice')) items.push(['#practice', 'Practice questions on this page']);
+    items.push(['mock-exam.html', 'Mock exam · 65 questions'], ['exam-guide.html#keywords', 'Keyword → answer cheat sheet'], ['exam-guide.html#domains', 'The 4 exam domains'], ['extras.html', 'Also on the exam']);
+    items.forEach(function (it) {
+      if (it[0].split('#')[0] === page + '.html') return;
+      var a = mk('a', '', it[1] + '<span aria-hidden="true">→</span>'); a.href = it[0]; ql.appendChild(a);
+    });
+    qc.appendChild(ql);
+    rail.appendChild(qc);
+
+    wrap.appendChild(rail);
+    wrap.classList.add('has-rail');
+
+    /* on wide screens the left side is site navigation: open its menus */
+    if (window.matchMedia && window.matchMedia(WIDE).matches) {
+      document.querySelectorAll('.side details').forEach(function (d) { d.open = true; });
+    }
+
+    var updateRail = function () {
+      var lab = document.getElementById('rlab');
+      if (lab) {
+        var steps = document.querySelectorAll('.lab:not([data-lab="clean"]) ol.steps>li:not(.sec)');
+        var done = document.querySelectorAll('.lab:not([data-lab="clean"]) ol.steps>li.done:not(.sec)').length;
+        lab.textContent = done + ' / ' + steps.length;
+        document.getElementById('rlabbar').style.width = (steps.length ? done * 100 / steps.length : 0) + '%';
+      }
+      var rq = document.getElementById('rq');
+      if (rq) {
+        var cards = document.querySelectorAll('.quiz[data-group] .qcard');
+        var ok = document.querySelectorAll('.quiz[data-group] .qcard.is-ok').length;
+        var no = document.querySelectorAll('.quiz[data-group] .qcard.is-no').length;
+        rq.textContent = (ok + no) + ' / ' + cards.length;
+        document.getElementById('rqbar').style.width = (cards.length ? (ok + no) * 100 / cards.length : 0) + '%';
+        document.getElementById('rqsub').textContent = (ok + no) ? ok + ' correct · ' + Math.round(ok * 100 / (ok + no)) + '%' : 'Not started yet';
+      }
+    };
+    document.addEventListener('click', function () { setTimeout(updateRail, 0); });
+    document.addEventListener('keydown', function () { setTimeout(updateRail, 0); });
+    window.addEventListener('load', updateRail);
+    setTimeout(updateRail, 0);
+  }
+
   /* ---------- lab step ticking ---------- */
   var allSteps = [];
   document.querySelectorAll('.lab').forEach(function (lab) {
@@ -81,7 +196,7 @@
   });
 
   /* ---------- scroll spy ---------- */
-  var links = [].slice.call(document.querySelectorAll('#pagetopics a'));
+  var links = [].slice.call(document.querySelectorAll('#pagetopics a, #railtoc a'));
   if ('IntersectionObserver' in window && links.length) {
     var obs = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
